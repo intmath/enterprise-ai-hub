@@ -40,24 +40,24 @@ interface ChatMessage {
 
 const STARTER_CARDS = [
   {
-    category: "행정/감사 (대외비)",
-    title: "정보보안 침해사고 보고 및 대응 절차",
-    query: "정보보안 침해사고 발생 시 보고 기한과 외부 통보 기준 알려줘",
-  },
-  {
-    category: "공공 지침 (사내)",
-    title: "공공기관 생성형 AI 민원 활용 지침",
+    category: "공공 AI 활용 지침",
+    title: "민원 답변 AI 초안 발송 전 필수 절차",
     query: "민원 답변 초안을 AI로 작성했을 때 발송 전 필수 절차 알려줘",
   },
   {
-    category: "보안 규정 · PII 테스트",
-    title: "개인정보 마스킹 + 대외비 승인 규정",
-    query: "내 번호 010-1234-5678인데 대외비 문서 색인 승인 규정 알려줘",
+    category: "사내 보안 규정",
+    title: "외부 AI 반출 금지 및 감사 로그 보관 기준",
+    query: "생성형 AI 사용 시 외부 API 반출 금지 규정과 감사 로그 보관 기간 알려줘",
   },
   {
-    category: "인사 복무 (일반)",
-    title: "결혼 경조 지원금 및 연차·당직 기준",
-    query: "본인 결혼 시 경조 지원금과 유급 휴가 일수는?",
+    category: "인사 · 복무 안내",
+    title: "연차 유급휴가 발생 기준 및 최대 일수",
+    query: "입사 1년 미만과 1년 이상 직원의 연차 유급휴가 발생 기준 알려줘",
+  },
+  {
+    category: "복리후생 · 당직",
+    title: "경조사 지원금 및 당직·비상근무 수당 기준",
+    query: "본인 결혼 경조 지원금과 청사 당직비 지급 기준 알려줘",
   },
 ];
 
@@ -255,7 +255,7 @@ export default function ChatTab({
   };
 
   return (
-    <div className="flex h-full min-h-0 overflow-hidden">
+    <div className="flex h-full min-h-0 overflow-hidden bg-slate-50">
       {/* Main chat column */}
       <div className="flex-1 min-w-0 flex flex-col h-full">
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-6">
@@ -263,39 +263,39 @@ export default function ChatTab({
             {messages.length === 0 ? (
               <div className="pt-12 pb-6 space-y-8">
                 <div className="text-center space-y-3">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-950/70 border border-sky-800/70 text-xs text-sky-300">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-700">
                     <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                     온프레미스 AI Agent
                   </div>
-                  <h2 className="text-2xl font-bold text-white tracking-tight">
+                  <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
                     무엇을 도와드릴까요?
                   </h2>
-                  <p className="text-sm text-slate-400 max-w-xl mx-auto">
-                    부서 권한(<strong className="text-sky-300">{user.allowed_departments.join(", ")}</strong>)과
-                    보안등급(<strong className="text-amber-300">{user.allowed_security_levels.join(", ")}</strong>)에
+                  <p className="text-base text-slate-600 max-w-xl mx-auto">
+                    부서 권한(<strong className="text-blue-700">{user.allowed_departments.join(", ")}</strong>)과
+                    보안등급(<strong className="text-amber-700">{user.allowed_security_levels.join(", ")}</strong>)에
                     따라 인가된 사내 문서만 근거로 답변합니다.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {STARTER_CARDS.map((card) => (
                     <button
                       key={card.title}
                       type="button"
                       onClick={() => handleSend(card.query)}
-                      className="text-left p-4 rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-sky-700/80 transition group"
+                      className="text-left p-4 rounded-xl bg-white hover:bg-blue-50/50 border border-slate-200 hover:border-blue-400 shadow-xs transition group"
                     >
-                      <div className="text-[11px] font-medium text-sky-400 mb-1">
+                      <div className="text-xs font-semibold text-blue-700 mb-1">
                         {card.category}
                       </div>
-                      <div className="text-sm font-semibold text-slate-100 flex items-center justify-between gap-2">
+                      <div className="text-base font-bold text-slate-900 flex items-center justify-between gap-2">
                         <span>{card.title}</span>
                         <ChevronRight
-                          className="w-4 h-4 text-slate-500 group-hover:text-sky-400 transition shrink-0"
+                          className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition shrink-0"
                           aria-hidden="true"
                         />
                       </div>
-                      <p className="text-xs text-slate-400 mt-1 line-clamp-1">
+                      <p className="text-sm text-slate-600 mt-1 line-clamp-1">
                         {card.query}
                       </p>
                     </button>
@@ -309,7 +309,7 @@ export default function ChatTab({
                   className={`flex gap-3 ${m.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   {m.role === "assistant" && (
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-600 to-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                       <Sparkles className="w-4 h-4 text-white" aria-hidden="true" />
                     </div>
                   )}
@@ -317,8 +317,8 @@ export default function ChatTab({
                   <div
                     className={`max-w-[85%] rounded-2xl px-4 py-3 ${
                       m.role === "user"
-                        ? "bg-sky-600 text-white text-sm leading-relaxed"
-                        : "bg-slate-900 border border-slate-800 text-slate-100 flex-1 min-w-0"
+                        ? "bg-blue-600 text-white text-[15px] leading-relaxed font-medium shadow-xs"
+                        : "bg-white border border-slate-200 text-slate-900 shadow-xs flex-1 min-w-0"
                     }`}
                   >
                     {m.role === "user" ? (
@@ -327,13 +327,13 @@ export default function ChatTab({
                       <>
                         {/* Live agent reasoning steps while streaming */}
                         {m.isStreaming && liveSteps.length > 0 && (
-                          <div className="mb-3 p-2.5 rounded-lg bg-slate-950/80 border border-sky-900/70 space-y-1 text-[11px]">
-                            <div className="font-semibold text-sky-300 flex items-center gap-1.5">
-                              <span className="inline-block w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping" />
+                          <div className="mb-3 p-3 rounded-lg bg-blue-50 border border-blue-200 space-y-1 text-xs">
+                            <div className="font-semibold text-blue-800 flex items-center gap-1.5">
+                              <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping" />
                               Agent 추론 파이프라인 실행 중
                             </div>
                             {liveSteps.map((s, si) => (
-                              <div key={si} className="text-slate-400 pl-3">
+                              <div key={si} className="text-slate-700 pl-3">
                                 → {s}
                               </div>
                             ))}
@@ -356,40 +356,40 @@ export default function ChatTab({
                             </ReactMarkdown>
                           </div>
                         ) : m.isStreaming ? (
-                          <div className="text-xs text-slate-400 py-1 animate-pulse">
+                          <div className="text-sm text-slate-600 py-1 animate-pulse">
                             근거 문서 검색 및 검증 중...
                           </div>
                         ) : null}
 
                         {/* Completed assistant footer */}
                         {!m.isStreaming && (
-                          <div className="mt-3 pt-2.5 border-t border-slate-800 space-y-2.5">
+                          <div className="mt-3 pt-2.5 border-t border-slate-200 space-y-2.5">
                             {/* Badges + Feedback/Copy actions */}
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                              <div className="flex flex-wrap items-center gap-1.5 text-xs">
                                 {m.hallucinationPassed !== undefined && (
                                   <span
-                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium ${
+                                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-semibold ${
                                       m.hallucinationPassed
-                                        ? "bg-emerald-950/80 text-emerald-300 border border-emerald-800/70"
-                                        : "bg-rose-950/80 text-rose-300 border border-rose-800/70"
+                                        ? "bg-emerald-50 text-emerald-800 border border-emerald-300"
+                                        : "bg-rose-50 text-rose-800 border border-rose-300"
                                     }`}
                                   >
                                     {m.hallucinationPassed ? (
-                                      <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+                                      <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                                     ) : (
-                                      <ShieldAlert className="w-3 h-3" aria-hidden="true" />
+                                      <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
                                     )}
                                     {m.hallucinationPassed ? "GROUNDED" : "검증 주의"}
                                   </span>
                                 )}
                                 {m.piiMasked && (
-                                  <span className="px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-800/70">
+                                  <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 font-semibold">
                                     PII 마스킹 적용
                                   </span>
                                 )}
                                 {m.latencyMs !== undefined && m.latencyMs > 0 && (
-                                  <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
+                                  <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-medium">
                                     {(m.latencyMs / 1000).toFixed(2)}s
                                   </span>
                                 )}
@@ -400,11 +400,11 @@ export default function ChatTab({
                                   type="button"
                                   onClick={() => handleCopy(idx, m.text)}
                                   aria-label="답변 복사"
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
                                 >
                                   {copiedIdx === idx ? (
                                     <>
-                                      <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                                      <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
                                       복사됨
                                     </>
                                   ) : (
@@ -419,10 +419,10 @@ export default function ChatTab({
                                   onClick={() => handleFeedback(idx, 1)}
                                   aria-label="도움됨"
                                   aria-pressed={m.rating === 1}
-                                  className={`p-1.5 rounded-md transition ${
+                                  className={`p-1.5 rounded-md border transition ${
                                     m.rating === 1
-                                      ? "bg-emerald-900/70 text-emerald-300"
-                                      : "text-slate-400 hover:text-emerald-300 hover:bg-slate-800"
+                                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                      : "border-transparent text-slate-600 hover:text-emerald-700 hover:bg-slate-100"
                                   }`}
                                 >
                                   <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -432,10 +432,10 @@ export default function ChatTab({
                                   onClick={() => handleFeedback(idx, -1)}
                                   aria-label="개선 필요"
                                   aria-pressed={m.rating === -1}
-                                  className={`p-1.5 rounded-md transition ${
+                                  className={`p-1.5 rounded-md border transition ${
                                     m.rating === -1
-                                      ? "bg-rose-900/70 text-rose-300"
-                                      : "text-slate-400 hover:text-rose-300 hover:bg-slate-800"
+                                      ? "bg-rose-50 text-rose-700 border-rose-200"
+                                      : "border-transparent text-slate-600 hover:text-rose-700 hover:bg-slate-100"
                                   }`}
                                 >
                                   <ThumbsDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -455,17 +455,17 @@ export default function ChatTab({
                                       key={ci}
                                       type="button"
                                       onClick={() => setSelectedCitation(c)}
-                                      className={`inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-lg border transition ${
+                                      className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg border transition ${
                                         isSelected
-                                          ? "bg-sky-900/60 border-sky-500 text-sky-200"
-                                          : "bg-slate-950/80 border-slate-700 hover:border-sky-600 text-sky-300"
+                                          ? "bg-blue-50 border-blue-500 text-blue-900"
+                                          : "bg-slate-50 border-slate-300 hover:border-blue-500 text-slate-800"
                                       }`}
                                     >
-                                      <FileText className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                      <FileText className="w-3.5 h-3.5 shrink-0 text-blue-600" aria-hidden="true" />
                                       <span className="truncate max-w-[260px]">
                                         {c.doc_id} &gt; {c.section}
                                       </span>
-                                      <span className="text-[10px] text-emerald-400 font-mono">
+                                      <span className="text-xs text-emerald-700 font-mono font-semibold">
                                         {c.rerank_score.toFixed(3)}
                                       </span>
                                     </button>
@@ -476,11 +476,11 @@ export default function ChatTab({
 
                             {/* Collapsible reasoning trace */}
                             {m.traceSteps && m.traceSteps.length > 0 && (
-                              <details className="text-[11px] text-slate-400">
-                                <summary className="cursor-pointer hover:text-slate-200 select-none">
+                              <details className="text-xs text-slate-600">
+                                <summary className="cursor-pointer hover:text-slate-900 font-medium select-none">
                                   Agent 추론 파이프라인 상세 ({m.traceSteps.length}단계)
                                 </summary>
-                                <ol className="mt-1.5 space-y-1 pl-4 list-decimal text-slate-400">
+                                <ol className="mt-1.5 space-y-1 pl-4 list-decimal text-slate-600">
                                   {m.traceSteps.map((s, si) => (
                                     <li key={si}>{s}</li>
                                   ))}
@@ -499,7 +499,7 @@ export default function ChatTab({
         </div>
 
         {/* Sticky prompt composer */}
-        <div className="border-t border-slate-800 bg-slate-950/90 px-6 py-4">
+        <div className="border-t border-slate-200 bg-white px-6 py-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -507,7 +507,7 @@ export default function ChatTab({
             }}
             className="max-w-3xl mx-auto"
           >
-            <div className="flex items-end gap-2 bg-slate-900 border border-slate-700 focus-within:border-sky-500 rounded-2xl p-2 shadow-lg">
+            <div className="flex items-end gap-2 bg-slate-50 border border-slate-300 focus-within:border-blue-600 focus-within:bg-white rounded-2xl p-2 shadow-xs transition">
               <label htmlFor="chat-prompt-input" className="sr-only">
                 질문 입력
               </label>
@@ -523,14 +523,14 @@ export default function ChatTab({
                   }
                 }}
                 placeholder="행정 지침, 보안 규정, 인사 복무에 대해 질문하세요... (Shift+Enter 줄바꿈)"
-                className="flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder-slate-400 resize-none focus:outline-none max-h-36"
+                className="flex-1 bg-transparent px-3 py-2 text-[15px] text-slate-900 placeholder-slate-500 resize-none focus:outline-none max-h-36"
               />
               {loading ? (
                 <button
                   type="button"
                   onClick={handleStop}
                   aria-label="응답 생성 중지"
-                  className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-medium text-white transition"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white transition"
                 >
                   <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                   중지
@@ -540,14 +540,14 @@ export default function ChatTab({
                   type="submit"
                   disabled={!input.trim()}
                   aria-label="질문 전송"
-                  className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-xs font-medium text-white transition"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-sm font-semibold text-white transition"
                 >
-                  <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Send className="w-4 h-4" aria-hidden="true" />
                   전송
                 </button>
               )}
             </div>
-            <p className="mt-2 text-center text-[11px] text-slate-500">
+            <p className="mt-2 text-center text-xs text-slate-500">
               입력한 개인정보는 자동 마스킹되며, 모든 질의·참조 문서는 Kafka 비동기 보안 감사 로그에 기록됩니다.
             </p>
           </form>
@@ -558,51 +558,51 @@ export default function ChatTab({
       {selectedCitation && (
         <aside
           aria-label="근거 문서 원문 뷰어"
-          className="w-96 shrink-0 border-l border-slate-800 bg-slate-900/95 flex flex-col h-full"
+          className="w-96 shrink-0 border-l border-slate-200 bg-white flex flex-col h-full"
         >
-          <div className="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-              <FileText className="w-4 h-4 text-sky-400" aria-hidden="true" />
+          <div className="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <FileText className="w-4 h-4 text-blue-600" aria-hidden="true" />
               근거 문서 원문
             </h2>
             <button
               type="button"
               onClick={() => setSelectedCitation(null)}
               aria-label="출처 패널 닫기"
-              className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800"
+              className="p-1 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
-              <div className="font-mono font-semibold text-sky-300 break-all">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-sm">
+              <div className="font-mono font-semibold text-blue-700 break-all">
                 {selectedCitation.doc_id}
               </div>
-              <div className="text-slate-300">
-                섹션: <span className="text-white font-medium">{selectedCitation.section}</span>
+              <div className="text-slate-700">
+                섹션: <span className="text-slate-900 font-semibold">{selectedCitation.section}</span>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-1">
-                <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">
                   부서: {selectedCitation.department}
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded ${
+                  className={`px-2 py-0.5 rounded text-xs font-semibold ${
                     selectedCitation.security_level === "confidential"
-                      ? "bg-rose-950 text-rose-300 border border-rose-800/60"
-                      : "bg-slate-800 text-slate-300"
+                      ? "bg-rose-50 text-rose-800 border border-rose-300"
+                      : "bg-slate-100 text-slate-700 border border-slate-300"
                   }`}
                 >
                   등급: {selectedCitation.security_level}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/60 font-mono">
+                <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 font-mono text-xs font-semibold">
                   Rerank {selectedCitation.rerank_score.toFixed(4)}
                 </span>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-950/90 border border-slate-800">
-              <div className="markdown-body text-xs">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="markdown-body text-sm">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                   {selectedCitation.content}
                 </ReactMarkdown>

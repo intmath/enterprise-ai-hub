@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
-  --background: #020617;
-  --foreground: #f1f5f9;
+  color-scheme: light;
+  --background: #f8fafc;
+  --foreground: #0f172a;
 }
 
 @theme inline {
@@ -26,7 +26,7 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(2 6 23 / 0.72);
+  background: rgb(15 23 42 / 0.45);
   backdrop-filter: blur(4px);
 }
 
@@ -37,11 +37,11 @@ dialog::backdrop {
   container-type: inline-size;
 }
 .table-wrapper:focus-visible {
-  outline: 2px solid #38bdf8;
+  outline: 2px solid #2563eb;
   outline-offset: -2px;
 }
 
-/* Custom dark scrollbar */
+/* Custom light scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -50,18 +50,18 @@ dialog::backdrop {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #94a3b8;
 }
 
 /* Safe GFM Markdown styling */
 .markdown-body {
-  line-height: 1.7;
-  font-size: 0.9rem;
-  color: #e2e8f0;
+  line-height: 1.72;
+  font-size: 0.96rem;
+  color: #0f172a;
 }
 .markdown-body > *:first-child {
   margin-top: 0;
@@ -76,13 +76,13 @@ dialog::backdrop {
 .markdown-body h2,
 .markdown-body h3,
 .markdown-body h4 {
-  font-weight: 600;
-  color: #f8fafc;
+  font-weight: 700;
+  color: #0f172a;
   margin: 0.9rem 0 0.45rem;
 }
-.markdown-body h1 { font-size: 1.15rem; }
-.markdown-body h2 { font-size: 1.05rem; }
-.markdown-body h3 { font-size: 0.95rem; }
+.markdown-body h1 { font-size: 1.2rem; }
+.markdown-body h2 { font-size: 1.1rem; }
+.markdown-body h3 { font-size: 1rem; }
 .markdown-body ul,
 .markdown-body ol {
   margin: 0.45rem 0;
@@ -91,70 +91,71 @@ dialog::backdrop {
 .markdown-body ul { list-style-type: disc; }
 .markdown-body ol { list-style-type: decimal; }
 .markdown-body li {
-  margin: 0.25rem 0;
+  margin: 0.28rem 0;
 }
 .markdown-body strong {
-  color: #f8fafc;
-  font-weight: 600;
+  color: #0f172a;
+  font-weight: 700;
 }
 .markdown-body blockquote {
-  border-left: 3px solid #38bdf8;
-  padding: 0.3rem 0.75rem;
-  margin: 0.6rem 0;
-  background: rgb(15 23 42 / 0.6);
-  color: #cbd5e1;
+  border-left: 3px solid #2563eb;
+  padding: 0.35rem 0.8rem;
+  margin: 0.65rem 0;
+  background: #eff6ff;
+  color: #1e3a8a;
   border-radius: 0 0.375rem 0.375rem 0;
 }
 .markdown-body code {
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.82em;
-  background: #0f172a;
-  color: #7dd3fc;
+  font-size: 0.85em;
+  background: #f1f5f9;
+  color: #0369a1;
   padding: 0.12rem 0.35rem;
   border-radius: 0.3rem;
-  border: 1px solid #1e293b;
+  border: 1px solid #cbd5e1;
 }
 .markdown-body pre {
-  background: #020617;
-  border: 1px solid #1e293b;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
   border-radius: 0.5rem;
   padding: 0.75rem 0.9rem;
   overflow-x: auto;
   margin: 0.6rem 0;
+  color: #0f172a;
 }
 .markdown-body pre code {
   background: transparent;
   border: 0;
   padding: 0;
-  color: #e2e8f0;
+  color: #0f172a;
 }
 .markdown-body table {
   width: 100%;
   border-collapse: collapse;
   margin: 0.7rem 0;
-  font-size: 0.82rem;
-  border: 1px solid #334155;
+  font-size: 0.9rem;
+  border: 1px solid #cbd5e1;
   border-radius: 0.5rem;
   overflow: hidden;
 }
 .markdown-body thead {
-  background: #0f172a;
+  background: #f1f5f9;
 }
 .markdown-body th,
 .markdown-body td {
-  border: 1px solid #334155;
-  padding: 0.45rem 0.65rem;
+  border: 1px solid #cbd5e1;
+  padding: 0.5rem 0.75rem;
   text-align: left;
 }
 .markdown-body th {
-  font-weight: 600;
-  color: #f8fafc;
+  font-weight: 700;
+  color: #0f172a;
 }
 .markdown-body tbody tr:nth-child(even) {
-  background: rgb(15 23 42 / 0.35);
+  background: #f8fafc;
 }
 .markdown-body a {
-  color: #38bdf8;
+  color: #2563eb;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -167,6 +168,6 @@ dialog::backdrop {
   content: "▍";
   display: inline-block;
   margin-left: 2px;
-  color: #38bdf8;
+  color: #2563eb;
   animation: blink-cursor 0.9s steps(1) infinite;
 }

@@ -3,17 +3,26 @@
 import {
   Activity,
   FileCheck2,
+  LogOut,
   MessageSquare,
   Plus,
   Shield,
   ShieldCheck,
   Trash2,
 } from "lucide-react";
-import { ChatSessionItem } from "@/lib/api";
+import { AuthUser, ChatSessionItem } from "@/lib/api";
 
 export type PortalView = "chat" | "docs" | "llmops" | "audit";
 
+const ROLE_LABEL: Record<AuthUser["role"], string> = {
+  staff: "일반 사원",
+  engineer: "인가 담당자",
+  security_admin: "정보보안 관리자",
+};
+
 interface SidebarProps {
+  user: AuthUser;
+  onLogout: () => void;
   activeView: PortalView;
   onSelectView: (view: PortalView) => void;
   sessions: ChatSessionItem[];
@@ -31,6 +40,8 @@ const NAV_ITEMS: { id: PortalView; label: string; icon: typeof MessageSquare }[]
 ];
 
 export default function Sidebar({
+  user,
+  onLogout,
   activeView,
   onSelectView,
   sessions,
@@ -40,29 +51,34 @@ export default function Sidebar({
   onDeleteSession,
 }: SidebarProps) {
   return (
-    <aside className="w-68 shrink-0 bg-slate-900 border-r border-slate-800 flex flex-col h-full">
-      {/* Brand header */}
-      <div className="px-4 py-4 border-b border-slate-800/80 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-900/30">
+    <aside className="w-68 shrink-0 bg-white border-r border-slate-200 flex flex-col h-full">
+      {/* Brand header (click to return Home) */}
+      <button
+        type="button"
+        onClick={onNewChat}
+        aria-label="홈으로 이동"
+        className="w-full text-left px-4 py-4 border-b border-slate-200 flex items-center gap-3 hover:bg-slate-50 transition cursor-pointer"
+      >
+        <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-sm">
           <Shield className="w-5 h-5 text-white" aria-hidden="true" />
         </div>
         <div className="min-w-0">
-          <div className="text-sm font-bold text-white tracking-tight truncate">
+          <div className="text-base font-bold text-slate-900 tracking-tight truncate">
             Enterprise AI Hub
           </div>
-          <div className="text-[11px] text-emerald-400 flex items-center gap-1.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          <div className="text-xs font-medium text-emerald-700 flex items-center gap-1.5">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" />
             On-Prem vLLM · Local
           </div>
         </div>
-      </div>
+      </button>
 
       {/* Primary New Chat button */}
       <div className="p-3">
         <button
           type="button"
           onClick={onNewChat}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium transition shadow-sm"
+          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-sm"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           새 대화 시작
@@ -80,14 +96,14 @@ export default function Sidebar({
               type="button"
               onClick={() => onSelectView(item.id)}
               aria-current={active ? "page" : undefined}
-              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
+              className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-semibold transition ${
                 active
-                  ? "bg-slate-800 text-white border border-slate-700"
-                  : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 border border-transparent"
+                  ? "bg-blue-50 text-blue-800 border border-blue-200"
+                  : "text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-transparent"
               }`}
             >
               <Icon
-                className={`w-4 h-4 shrink-0 ${active ? "text-sky-400" : "text-slate-500"}`}
+                className={`w-4 h-4 shrink-0 ${active ? "text-blue-600" : "text-slate-500"}`}
                 aria-hidden="true"
               />
               <span className="truncate">{item.label}</span>
@@ -98,7 +114,7 @@ export default function Sidebar({
 
       {/* Persistent Chat History */}
       <div className="mt-5 px-3 pb-3 flex-1 min-h-0 flex flex-col">
-        <div className="px-2 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <div className="px-2 mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
           최근 대화 기록 ({sessions.length})
         </div>
         <div className="flex-1 overflow-y-auto space-y-1 pr-1">
@@ -114,23 +130,23 @@ export default function Sidebar({
                   key={s.thread_id}
                   className={`group flex items-center gap-1 rounded-lg transition ${
                     isCurrent
-                      ? "bg-sky-950/60 border border-sky-800/80"
-                      : "hover:bg-slate-800/60 border border-transparent"
+                      ? "bg-blue-50 border border-blue-200"
+                      : "hover:bg-slate-100 border border-transparent"
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => onSelectSession(s.thread_id)}
-                    className="flex-1 min-w-0 text-left px-2.5 py-2 text-xs"
+                    className="flex-1 min-w-0 text-left px-2.5 py-2"
                   >
                     <div
-                      className={`truncate font-medium ${
-                        isCurrent ? "text-sky-200" : "text-slate-300"
+                      className={`truncate text-sm ${
+                        isCurrent ? "font-semibold text-blue-900" : "font-medium text-slate-800"
                       }`}
                     >
                       {s.title}
                     </div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">
+                    <div className="text-xs text-slate-500 mt-0.5">
                       {new Date(s.updated_at).toLocaleDateString("ko-KR")}
                     </div>
                   </button>
@@ -138,7 +154,7 @@ export default function Sidebar({
                     type="button"
                     onClick={() => onDeleteSession(s.thread_id)}
                     aria-label={`대화 삭제: ${s.title}`}
-                    className="p-1.5 mr-1 rounded text-slate-500 hover:text-rose-400 hover:bg-slate-800 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition"
+                    className="p-1.5 mr-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -147,6 +163,54 @@ export default function Sidebar({
             })
           )}
         </div>
+      </div>
+
+      {/* Logged-in user profile docked at sidebar bottom */}
+      <div className="shrink-0 p-3 border-t border-slate-200 bg-slate-50/70 space-y-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center text-sm font-bold text-blue-700 shrink-0">
+            {user.display_name.slice(0, 1)}
+          </div>
+          <div className="min-w-0 leading-tight">
+            <div className="text-sm font-bold text-slate-900 truncate">
+              {user.display_name}
+              <span className="ml-1 text-xs font-normal text-slate-500">
+                ({user.username})
+              </span>
+            </div>
+            <div className="text-xs text-slate-600 truncate">
+              <span>{user.department}</span>
+              <span className="mx-1">·</span>
+              <span className="text-blue-700 font-semibold">{ROLE_LABEL[user.role]}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1">
+          {user.allowed_security_levels.map((lv) => (
+            <span
+              key={lv}
+              className={`text-xs px-2 py-0.5 rounded font-semibold ${
+                lv === "confidential"
+                  ? "bg-rose-50 text-rose-800 border border-rose-300"
+                  : lv === "internal"
+                    ? "bg-amber-50 text-amber-800 border border-amber-300"
+                    : "bg-slate-100 text-slate-700 border border-slate-300"
+              }`}
+            >
+              {lv}
+            </span>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={onLogout}
+          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 border border-slate-300 transition"
+        >
+          <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+          로그아웃
+        </button>
       </div>
     </aside>
   );

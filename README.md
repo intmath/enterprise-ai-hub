@@ -134,18 +134,19 @@ npm run dev
 
 ## 6. 주요 화면
 
-### AI 어시스턴트 (실시간 RAG · 출처 · 환각 검증)
-![AI 어시스턴트](docs/screenshots/01_chat_assistant.jpg)
+### AI 어시스턴트 (포털 홈 · 실시간 RAG 질의응답)
+![포털 홈 화면](docs/screenshots/00_home_portal.jpg)
+![AI 어시스턴트 대화](docs/screenshots/01_chat_assistant.jpg)
 
 ### 지식베이스 & Temporal 대외비 승인 워크플로우
-| 대외비 업로드 → 승인 대기 (40%) | 보안 관리자 Signal 승인 → 색인 완료 (100%) |
-| :---: | :---: |
-| ![승인 대기](docs/screenshots/02_docs_waiting_approval.jpg) | ![승인 및 색인 완료](docs/screenshots/03_docs_approved_indexed.jpg) |
+PDF · DOCX · 한글(`.hwpx`) 문서를 업로드하면 Kafka와 Temporal을 거쳐 자동 파싱·색인되며, 일반·사내 문서는 즉시 색인되고 대외비(`confidential`) 문서는 보안 관리자 승인(`Signal`)을 거친 뒤 색인이 완료됩니다.
+
+![지식베이스 및 대외비 승인](docs/screenshots/02_docs_approval.jpg)
 
 ### Airflow LLMOps 운영 대시보드
-![LLMOps 대시보드](docs/screenshots/04_llmops_dashboard.jpg)
+![LLMOps 대시보드](docs/screenshots/03_llmops_dashboard.jpg)
 
 ### Kafka 비동기 보안 감사 로그
-![보안 감사 로그](docs/screenshots/05_audit_logs.jpg)
+![보안 감사 로그](docs/screenshots/04_audit_logs.jpg)
 
 > **Production Notes**: 로컬 실행 데모 환경이므로 실운영 배포 시 HTTPS(`COOKIE_SECURE=true`, `__Host-` 쿠키 접두사), 사내 SSO/OAuth2/MFA 연동, API Rate Limiting, 업로드 백신 스캔/CDR 적용을 권장합니다.

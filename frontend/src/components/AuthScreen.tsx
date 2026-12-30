@@ -47,48 +47,48 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   };
 
   return (
-    <main className="min-h-screen w-full bg-slate-950 text-slate-100 flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+    <main className="min-h-screen w-full bg-slate-50 text-slate-900 flex items-center justify-center p-6">
+      <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 shadow-lg">
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-900/30">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-sm">
             <Shield className="w-5 h-5 text-white" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-white tracking-tight">
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight">
               Enterprise AI Hub
             </h1>
-            <p className="text-xs text-slate-400">
+            <p className="text-sm text-slate-600">
               온프레미스 AI Agent 포털
             </p>
           </div>
         </div>
 
         {/* Mode toggle */}
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800 mb-6">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 mb-6">
           <button
             type="button"
             onClick={() => switchMode("login")}
             aria-pressed={mode === "login"}
-            className={`py-2 rounded-lg text-xs font-semibold transition inline-flex items-center justify-center gap-1.5 ${
+            className={`py-2 rounded-lg text-sm font-semibold transition inline-flex items-center justify-center gap-1.5 ${
               mode === "login"
-                ? "bg-sky-600 text-white"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-blue-600 text-white shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+            <LogIn className="w-4 h-4" aria-hidden="true" />
             로그인
           </button>
           <button
             type="button"
             onClick={() => switchMode("signup")}
             aria-pressed={mode === "signup"}
-            className={`py-2 rounded-lg text-xs font-semibold transition inline-flex items-center justify-center gap-1.5 ${
+            className={`py-2 rounded-lg text-sm font-semibold transition inline-flex items-center justify-center gap-1.5 ${
               mode === "signup"
-                ? "bg-sky-600 text-white"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-blue-600 text-white shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+            <UserPlus className="w-4 h-4" aria-hidden="true" />
             회원가입
           </button>
         </div>
@@ -96,7 +96,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         {error && (
           <div
             role="alert"
-            className="mb-4 px-3.5 py-2.5 rounded-lg bg-rose-950/70 border border-rose-800 text-rose-300 text-xs"
+            className="mb-4 px-3.5 py-2.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 text-sm"
           >
             {error}
           </div>
@@ -106,7 +106,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           <div>
             <label
               htmlFor="auth-username"
-              className="block text-xs font-medium text-slate-300 mb-1.5"
+              className="block text-sm font-semibold text-slate-700 mb-1.5"
             >
               아이디
             </label>
@@ -120,7 +120,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="영문·숫자·._- (3~32자)"
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+              className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
             />
           </div>
 
@@ -128,7 +128,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             <div>
               <label
                 htmlFor="auth-display-name"
-                className="block text-xs font-medium text-slate-300 mb-1.5"
+                className="block text-sm font-semibold text-slate-700 mb-1.5"
               >
                 사용자 이름
               </label>
@@ -141,7 +141,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="포털에 표시될 이름"
-                className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+                className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
               />
             </div>
           )}
@@ -149,12 +149,12 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           <div>
             <label
               htmlFor="auth-password"
-              className="block text-xs font-medium text-slate-300 mb-1.5"
+              className="block text-sm font-semibold text-slate-700 mb-1.5"
             >
               비밀번호
             </label>
             {mode === "signup" && (
-              <p id="auth-password-hint" className="text-[11px] text-slate-400 mb-1.5">
+              <p id="auth-password-hint" className="text-xs text-slate-600 mb-1.5">
                 8자 이상 입력해 주세요. (모든 문자 및 특수문자 사용 가능)
               </p>
             )}
@@ -168,7 +168,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               aria-describedby={mode === "signup" ? "auth-password-hint" : undefined}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+              className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
             />
           </div>
 
@@ -177,7 +177,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               <div>
                 <label
                   htmlFor="auth-department"
-                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                  className="block text-sm font-semibold text-slate-700 mb-1.5"
                 >
                   소속 부서
                 </label>
@@ -187,7 +187,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   onChange={(e) =>
                     setDepartment(e.target.value as "admin" | "policy" | "hr")
                   }
-                  className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                  className="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="admin">admin (행정/민원)</option>
                   <option value="policy">policy (법령/보안규정)</option>
@@ -197,7 +197,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               <div>
                 <label
                   htmlFor="auth-role"
-                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                  className="block text-sm font-semibold text-slate-700 mb-1.5"
                 >
                   직무 권한
                 </label>
@@ -207,7 +207,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   onChange={(e) =>
                     setRole(e.target.value as "staff" | "engineer" | "security_admin")
                   }
-                  className="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                  className="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="staff">일반 사원 (대외비 차단)</option>
                   <option value="engineer">인가 담당자 (대외비 열람)</option>
@@ -220,7 +220,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full mt-2 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-sm font-semibold text-white transition"
+            className="w-full mt-2 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-sm font-semibold text-white transition"
           >
             {submitting
               ? "처리 중..."
@@ -230,7 +230,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           </button>
         </form>
 
-        <p className="mt-5 text-[11px] text-slate-500 text-center">
+        <p className="mt-5 text-xs text-slate-500 text-center">
           Argon2id 비밀번호 해싱 · HttpOnly 세션 · 서버측 RBAC 및 CSRF 보호 적용
         </p>
       </div>

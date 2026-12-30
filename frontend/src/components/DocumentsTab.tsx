@@ -173,52 +173,52 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
         doc.security_level === "confidential" ||
         (doc.reviewer && doc.reviewer !== "auto");
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/70">
-          <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
+          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
           {approvedByAdmin ? "승인 · 색인 완료" : "색인 완료"}
         </span>
       );
     }
     if (status === "WAITING_APPROVAL") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-800/70">
-          <Clock className="w-3 h-3" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-300">
+          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
           승인 대기
         </span>
       );
     }
     if (status === "PARSING") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-950/80 text-sky-300 border border-sky-800/70">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-300">
           파싱 중
         </span>
       );
     }
     if (status === "INDEXING") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-950/80 text-sky-300 border border-sky-800/70">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-300">
           색인 중
         </span>
       );
     }
     if (status === "REJECTED") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-950/80 text-rose-300 border border-rose-800/70">
-          <XCircle className="w-3 h-3" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-300">
+          <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
           승인 반려
         </span>
       );
     }
     if (status === "FAILED") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-950/80 text-rose-300 border border-rose-800/70">
-          <XCircle className="w-3 h-3" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-300">
+          <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
           처리 실패
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-950/80 text-sky-300 border border-sky-800/70">
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-300">
         {status}
       </span>
     );
@@ -229,7 +229,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
       {/* Drag & drop upload card */}
       <form
         onSubmit={handleUpload}
-        className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4"
+        className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4"
       >
         <div
           onDragOver={(e) => {
@@ -244,24 +244,24 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
           }}
           className={`rounded-xl border-2 border-dashed p-6 text-center transition ${
             dragging
-              ? "border-sky-400 bg-sky-950/30"
-              : "border-slate-700 bg-slate-950/50 hover:border-slate-600"
+              ? "border-blue-500 bg-blue-50"
+              : "border-slate-300 bg-slate-50 hover:border-blue-400"
           }`}
         >
           <FileUp
-            className="w-8 h-8 text-sky-400 mx-auto mb-2"
+            className="w-8 h-8 text-blue-600 mx-auto mb-2"
             aria-hidden="true"
           />
-          <p className="text-sm font-medium text-slate-200">
+          <p className="text-base font-semibold text-slate-900">
             문서 파일을 이곳에 드래그하거나 선택하세요
           </p>
-          <p className="text-xs text-slate-400 mt-1">
-            지원 형식: <strong className="text-slate-200">.pdf · .docx · .hwpx(한글) · .md · .txt</strong> (최대 10MB, 시그니처·XXE 안전 검증)
+          <p className="text-sm text-slate-600 mt-1">
+            지원 형식: <strong className="text-slate-900">.pdf · .docx · .hwpx(한글) · .md · .txt</strong> (최대 10MB, 시그니처·XXE 안전 검증)
           </p>
           <div className="mt-3">
             <label
               htmlFor="doc-file-input"
-              className="inline-block cursor-pointer px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-sky-300 border border-slate-700"
+              className="inline-block cursor-pointer px-4 py-2 rounded-lg bg-white hover:bg-slate-100 text-sm font-semibold text-blue-700 border border-slate-300 shadow-xs"
             >
               파일 선택
             </label>
@@ -274,7 +274,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             />
           </div>
           {file && (
-            <div className="mt-3 text-xs text-emerald-300 font-mono">
+            <div className="mt-3 text-sm text-emerald-700 font-mono font-medium">
               선택됨: {file.name} ({(file.size / 1024).toFixed(1)} KB)
             </div>
           )}
@@ -282,14 +282,14 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
 
         <div className="flex flex-wrap items-end gap-4">
           <div>
-            <label htmlFor="doc-dept-select" className="block text-xs text-slate-400 mb-1">
+            <label htmlFor="doc-dept-select" className="block text-xs font-semibold text-slate-700 mb-1">
               소속 부서
             </label>
             <select
               id="doc-dept-select"
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
-              className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+              className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600"
             >
               <option value="admin">admin (행정/민원)</option>
               <option value="policy">policy (법령/보안규정)</option>
@@ -297,14 +297,14 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             </select>
           </div>
           <div>
-            <label htmlFor="doc-sec-select" className="block text-xs text-slate-400 mb-1">
+            <label htmlFor="doc-sec-select" className="block text-xs font-semibold text-slate-700 mb-1">
               보안 등급
             </label>
             <select
               id="doc-sec-select"
               value={securityLevel}
               onChange={(e) => setSecurityLevel(e.target.value)}
-              className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+              className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600"
             >
               <option value="public">public (일반 — 즉시 자동 색인)</option>
               <option value="internal">internal (사내 — 즉시 자동 색인)</option>
@@ -315,7 +315,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
           <button
             type="submit"
             disabled={!file || uploading}
-            className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-xs font-semibold text-white transition"
+            className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-sm font-semibold text-white transition"
           >
             {uploading ? "접수 중..." : "업로드 (Kafka → Temporal)"}
           </button>
@@ -323,9 +323,9 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
           <button
             type="button"
             onClick={loadDocs}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 ml-auto"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-sm font-medium text-slate-700 ml-auto"
           >
-            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+            <RefreshCw className="w-4 h-4" aria-hidden="true" />
             새로고침
           </button>
         </div>
@@ -334,12 +334,12 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
       {statusMsg && (
         <div
           aria-live="polite"
-          className={`text-xs px-4 py-2.5 rounded-xl border ${
+          className={`text-sm font-medium px-4 py-3 rounded-xl border ${
             statusTone === "success"
-              ? "bg-emerald-950/60 border-emerald-800 text-emerald-300"
+              ? "bg-emerald-50 border-emerald-300 text-emerald-800"
               : statusTone === "error"
-                ? "bg-rose-950/60 border-rose-800 text-rose-300"
-                : "bg-sky-950/60 border-sky-800 text-sky-300"
+                ? "bg-rose-50 border-rose-300 text-rose-800"
+                : "bg-blue-50 border-blue-300 text-blue-800"
           }`}
         >
           {statusMsg}
@@ -347,21 +347,21 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
       )}
 
       {/* Accessible responsive documents table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
         <div
           tabIndex={0}
           role="region"
           aria-labelledby="docs-table-caption"
           className="table-wrapper"
         >
-          <table className="w-full text-xs text-left border-collapse">
+          <table className="w-full text-sm text-left border-collapse">
             <caption
               id="docs-table-caption"
-              className="text-left px-5 py-3.5 text-sm font-semibold text-white border-b border-slate-800 bg-slate-950/60"
+              className="text-left px-5 py-3.5 text-base font-bold text-slate-900 border-b border-slate-200 bg-slate-50"
             >
               등록 문서 및 Temporal 승인 워크플로우 현황 ({docs.length}건)
             </caption>
-            <thead className="bg-slate-950 text-slate-400 border-b border-slate-800">
+            <thead className="bg-slate-100 text-xs font-bold text-slate-700 border-b border-slate-200">
               <tr>
                 <th scope="col" className="px-4 py-3">문서 ID</th>
                 <th scope="col" className="px-4 py-3">부서 / 등급</th>
@@ -372,50 +372,50 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
                 <th scope="col" className="px-4 py-3">Temporal 제어</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800 text-slate-200">
+            <tbody className="divide-y divide-slate-200 text-slate-800">
               {docs.map((d) => {
                 const pct = getProgressPercent(d);
                 return (
-                  <tr key={d.doc_id} className="hover:bg-slate-800/40">
-                    <th scope="row" className="px-4 py-3 font-mono font-medium text-sky-300">
+                  <tr key={d.doc_id} className="hover:bg-slate-50">
+                    <th scope="row" className="px-4 py-3.5 font-mono font-semibold text-blue-700">
                       {d.doc_id}
                     </th>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <span className="text-slate-200">{d.department}</span>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <span className="font-medium text-slate-800">{d.department}</span>
                       <span
-                        className={`ml-2 px-1.5 py-0.5 rounded text-[10px] ${
+                        className={`ml-2 px-2 py-0.5 rounded text-xs font-semibold ${
                           d.security_level === "confidential"
-                            ? "bg-rose-950 text-rose-300 border border-rose-800/60"
-                            : "bg-slate-800 text-slate-300"
+                            ? "bg-rose-50 text-rose-800 border border-rose-300"
+                            : "bg-slate-100 text-slate-700 border border-slate-300"
                         }`}
                       >
                         {d.security_level}
                       </span>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">{statusBadge(d)}</td>
-                    <td className="px-4 py-3 min-w-[130px]">
+                    <td className="px-4 py-3.5 whitespace-nowrap">{statusBadge(d)}</td>
+                    <td className="px-4 py-3.5 min-w-[140px]">
                       <div className="flex items-center gap-2">
                         <progress
                           aria-label={`${d.doc_id} 처리 진행률`}
                           max={100}
                           value={pct}
-                          className="w-20 h-2 accent-sky-500 rounded overflow-hidden"
+                          className="w-20 h-2.5 accent-blue-600 rounded overflow-hidden"
                         />
-                        <span className="font-mono text-[11px] text-slate-300">{pct}%</span>
+                        <span className="font-mono text-xs font-semibold text-slate-700">{pct}%</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-mono">{d.chunk_count}</td>
-                    <td className="px-4 py-3 text-slate-400">
-                      <div>{d.uploaded_by}</div>
-                      <div className="text-[11px] text-slate-500">
+                    <td className="px-4 py-3.5 font-mono font-medium">{d.chunk_count}</td>
+                    <td className="px-4 py-3.5 text-slate-700">
+                      <div className="font-medium">{d.uploaded_by}</div>
+                      <div className="text-xs text-slate-500">
                         {d.reviewer ? `검토: ${d.reviewer}` : "-"}
                       </div>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap space-x-1.5">
+                    <td className="px-4 py-3.5 whitespace-nowrap space-x-1.5">
                       <button
                         type="button"
                         onClick={() => handleQueryProgress(d.workflow_id)}
-                        className="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200"
+                        className="px-2.5 py-1.5 rounded-md bg-white hover:bg-slate-100 text-xs font-semibold text-slate-800 border border-slate-300"
                       >
                         진행률(Query)
                       </button>
@@ -424,13 +424,13 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
                           <button
                             type="button"
                             onClick={() => openApprovalModal(d)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-600 text-white font-medium"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white"
                           >
                             <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                             검토 / 승인
                           </button>
                         ) : (
-                          <span className="text-[11px] text-amber-400/80">
+                          <span className="text-xs font-medium text-amber-700">
                             (보안 관리자 권한 필요)
                           </span>
                         ))}
@@ -455,18 +455,18 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
         ref={dialogRef}
         aria-labelledby="approval-dialog-title"
         onClose={() => setTargetDoc(null)}
-        className="m-auto w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 text-slate-100 p-6 shadow-2xl"
+        className="m-auto w-full max-w-md rounded-2xl bg-white border border-slate-300 text-slate-900 p-6 shadow-2xl"
       >
-        <h1 id="approval-dialog-title" className="text-base font-bold text-white">
+        <h1 id="approval-dialog-title" className="text-lg font-bold text-slate-900">
           대외비 문서 보안 승인 검토
         </h1>
         {targetDoc && (
-          <div className="mt-3 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1">
-            <div className="font-mono text-sky-300">{targetDoc.doc_id}</div>
-            <div className="text-slate-400">
+          <div className="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm space-y-1">
+            <div className="font-mono font-semibold text-blue-700">{targetDoc.doc_id}</div>
+            <div className="text-slate-700">
               부서: {targetDoc.department} · 등급: {targetDoc.security_level} · 청크: {targetDoc.chunk_count}개
             </div>
-            <div className="text-slate-500 font-mono text-[11px]">
+            <div className="text-slate-500 font-mono text-xs">
               Workflow: {targetDoc.workflow_id}
             </div>
           </div>
@@ -474,7 +474,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
         <div className="mt-4">
           <label
             htmlFor="approval-reason-input"
-            className="block text-xs font-medium text-slate-300 mb-1.5"
+            className="block text-sm font-semibold text-slate-700 mb-1.5"
           >
             검토 의견 (감사 이력 기록)
           </label>
@@ -484,14 +484,14 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             autoFocus
             value={reviewReason}
             onChange={(e) => setReviewReason(e.target.value)}
-            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+            className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
           />
         </div>
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
             onClick={closeApprovalModal}
-            className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200"
+            className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-800"
           >
             취소
           </button>
@@ -499,7 +499,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             type="button"
             disabled={submittingDecision}
             onClick={() => handleDecision(false)}
-            className="px-3.5 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 disabled:opacity-50 text-xs font-medium text-white"
+            className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-sm font-semibold text-white"
           >
             반려(Signal)
           </button>
@@ -507,7 +507,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             type="button"
             disabled={submittingDecision}
             onClick={() => handleDecision(true)}
-            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-xs font-semibold text-white"
+            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-sm font-semibold text-white"
           >
             승인(Signal)
           </button>
