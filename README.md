@@ -70,24 +70,7 @@ flowchart LR
 
 ---
 
-## 4. 핵심 트러블슈팅 & 성능 개선 기록
-
-1. **RTX 5080 (16GB VRAM) OOM 방지 및 2-Stage Retrieval 순위 역전**
-   - `Qwen2.5-14B-AWQ` + `--max-model-len 8192` + `--gpu-memory-utilization 0.85` 튜닝 및 임베딩/리랭커 CPU 분리
-   - OpenSearch RRF 동점(`0.0323`) 후보에 `bge-reranker-v2-m3`를 적용해 핵심 근거 청크를 1위(`0.9941`)로 재정렬
-2. **Qwen2.5 로컬 모델의 중국어 혼입(Language Leakage) 2중 방어**
-   - 질의 재작성 시 중국어 토큰(`是什么？`) 및 전각 기호(`（）：`) 혼입 현상을 Few-Shot 프롬프트 + 유니코드 정규식 가드레일로 제거 → 리랭킹 신뢰도 `0.999` 달성
-3. **한국어 조사 결합 PII 정규식 누락 수정**
-   - `010-9876-5432인데`처럼 숫자와 한글 조사가 붙으면 `\b` 단어 경계가 동작하지 않는 문제를 발견해 부정 전후방 탐색(`(?<!\d)...(?!\d)`)으로 보완
-4. **`audit_logs` 데이터 기반 초단문 질의(Query Drift) 튜닝**
-   - `"휴가일수"` 질의 실패를 PostgreSQL `audit_logs`에서 진단(과잉 질의 재작성 + LLM False Negative) → 1차 단일턴 원본 질의 Fast-Path + 3구간 Rerank 임계치(`<0.05` 탈락 / `0.05~0.40` LLM 검증 / `≥0.40` 즉시 통과) 적용으로 해결 및 응답 지연 단축
-5. **Apache Kafka 3.9.0 KRaft 리스너 검증 버그(`KAFKA-18281`) 및 Next.js 16 CORS/Prerender 해결**
-   - `CONTROLLER://0.0.0.0:9093` → `CONTROLLER://kafka:9093` 수정으로 기동 실패 해결
-   - `Date.now()` 초기값을 `useEffect`로 이동하고, `getApiBase()` 동적 호스트 평가 및 CORS 허용 오리진 설정
-
----
-
-## 5. 디렉토리 구조
+## 4. 디렉토리 구조
 
 ```text
 ├── packages/rag_core/            # 공용 검색·파싱 코어 (BaseRetriever, OpenSearch, HWPX 안전 파서, BGE-M3, Reranker)
@@ -105,7 +88,7 @@ flowchart LR
 
 ---
 
-## 6. 실행 방법 (Quickstart)
+## 5. 실행 방법 (Quickstart)
 
 ### 1) 환경변수 & 인프라 기동
 ```bash
@@ -149,7 +132,7 @@ npm run dev
 
 ---
 
-## 7. 화면 스크린샷 (추가 예정)
+## 6. 화면 스크린샷 (추가 예정)
 `docs/screenshots/` 폴더에 아래 5장을 저장한 뒤 연결하면 포트폴리오 가독성이 극대화됩니다.
 - `01_auth.png` — 로그인 / 회원가입 화면
 - `02_chat_streaming.png` — 실시간 토큰 스트리밍 + GFM 표 + 출처 원문 뷰어
