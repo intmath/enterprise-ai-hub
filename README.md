@@ -132,12 +132,20 @@ npm run dev
 
 ---
 
-## 6. 화면 스크린샷 (추가 예정)
-`docs/screenshots/` 폴더에 아래 5장을 저장한 뒤 연결하면 포트폴리오 가독성이 극대화됩니다.
-- `01_auth.png` — 로그인 / 회원가입 화면
-- `02_chat_streaming.png` — 실시간 토큰 스트리밍 + GFM 표 + 출처 원문 뷰어
-- `03_docs_approval.png` — `.hwpx` 업로드 + 대외비 승인 모달 + 실시간 진행률 바
-- `04_temporal_ui.png` — Temporal 워크플로우 실행 타임라인 (`Signal` / `Completed`)
-- `05_llmops_audit.png` — Airflow LLMOps 대시보드 & 보안 감사 로그
+## 6. 주요 화면
+
+### AI 어시스턴트 (실시간 RAG · 출처 · 환각 검증)
+![AI 어시스턴트](docs/screenshots/01_chat_assistant.jpg)
+
+### 지식베이스 & Temporal 대외비 승인 워크플로우
+| 대외비 업로드 → 승인 대기 (40%) | 보안 관리자 Signal 승인 → 색인 완료 (100%) |
+| :---: | :---: |
+| ![승인 대기](docs/screenshots/02_docs_waiting_approval.jpg) | ![승인 및 색인 완료](docs/screenshots/03_docs_approved_indexed.jpg) |
+
+### Airflow LLMOps 운영 대시보드
+![LLMOps 대시보드](docs/screenshots/04_llmops_dashboard.jpg)
+
+### Kafka 비동기 보안 감사 로그
+![보안 감사 로그](docs/screenshots/05_audit_logs.jpg)
 
 > **Production Notes**: 로컬 실행 데모 환경이므로 실운영 배포 시 HTTPS(`COOKIE_SECURE=true`, `__Host-` 쿠키 접두사), 사내 SSO/OAuth2/MFA 연동, API Rate Limiting, 업로드 백신 스캔/CDR 적용을 권장합니다.
