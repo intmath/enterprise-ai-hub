@@ -1,0 +1,147 @@
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    container_name: agent-vllm
+    restart: unless-stopped
+    ipc: host
+    ports:
+      - "8001:8000" # 호스트 8000 포트는 이미 사용 중이므로 8001로 매핑
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    environment:
+      - HUGGING_FACE_HUB_TOKEN=${HF_TOKEN:-}
+    command: >
+      --model Qwen/Qwen2.5-14B-Instruct-AWQ
+      --served-model-name local-llm
+      --quantization awq_marlin
+      --dtype half
+      --max-model-len 8192
+      --gpu-memory-utilization 0.85
+      --enable-auto-tool-choice
+      --tool-call-parser hermes
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  opensearch:
+    build: ./opensearch
+    container_name: agent-opensearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - bootstrap.memory_lock=true
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "9200:9200"  # OpenSearch REST API
+      - "9600:9600"  # Performance Analyzer
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200 >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: agent-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=agent_user
+      - POSTGRES_PASSWORD=agent_pass
+      - POSTGRES_DB=enterprise_agent
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent_user -d enterprise_agent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: agent-kafka
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+    environment:
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      - KAFKA_LISTENERS=PLAINTEXT://:9092,INTERNAL://:29092,CONTROLLER://kafka:9093
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092,INTERNAL://kafka:29092
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
+      - KAFKA_INTER_BROKER_LISTENER_NAME=INTERNAL
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0
+      - CLUSTER_ID=Mk3OEYBSD3T2409aSh1gWg
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+
+  temporal:
+    image: temporalio/auto-setup:1.25.1
+    container_name: agent-temporal
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "7233:7233"
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=agent_user
+      - POSTGRES_PWD=agent_pass
+      - POSTGRES_SEEDS=postgres
+
+  temporal-ui:
+    image: temporalio/ui:2.30.2
+    container_name: agent-temporal-ui
+    restart: unless-stopped
+    depends_on:
+      - temporal
+    ports:
+      - "8233:8080"  # 브라우저에서 http://localhost:8233 접속
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+
+  airflow:
+    build: ./airflow
+    container_name: agent-airflow
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # 컨테이너 안에서 호스트 FastAPI(:8100) 호출용!
+    environment:
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION=False
+      - POSTGRES_URL=postgresql://agent_user:agent_pass@postgres:5432/enterprise_agent
+      - AGENT_API_URL=http://host.docker.internal:8100
+    ports:
+      - "8081:8080"  # 브라우저에서 http://192.168.0.66:8081 접속
+    volumes:
+      - ../pipelines/airflow/dags:/opt/airflow/dags
+      - airflow_data:/opt/airflow
+    command: standalone
+
+volumes:
+  opensearch_data:
+  postgres_data:
+  kafka_data:
+  airflow_data:

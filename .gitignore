@@ -1,0 +1,35 @@
+# Python virtual environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Frontend dependencies & build outputs
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/dist/
+frontend/.env*.local
+frontend/next-env.d.ts
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime uploads, local DB/cache, logs & OS junk
+data/uploads/
+*.log
+.DS_Store
+Thumbs.db
+
+# Legacy tutorial archive (excluded from portfolio repo)
+legacy/
