@@ -22,19 +22,19 @@ import {
 const VIEW_META: Record<PortalView, { title: string; subtitle: string }> = {
   chat: {
     title: "AI 어시스턴트",
-    subtitle: "실시간 토큰 스트리밍 · LangGraph CRAG · 출처 원문 검증",
+    subtitle: "사내 문서 기반 실시간 질의응답 및 출처 확인",
   },
   docs: {
     title: "지식베이스 · 보안 승인 센터",
-    subtitle: "PDF / DOCX / HWPX(한글) 업로드 · Kafka · Temporal 승인 워크플로우",
+    subtitle: "문서 업로드 및 대외비 보안 승인 관리",
   },
   llmops: {
     title: "LLMOps 운영 대시보드",
-    subtitle: "Apache Airflow 일간 품질 마트 · 골든 회귀 평가 · 피드백 분석",
+    subtitle: "일간 응답 품질 · 자동 평가 · 피드백 통합 현황",
   },
   audit: {
     title: "보안 감사 로그",
-    subtitle: "Kafka 비동기 감사 파이프라인 · PII 마스킹 및 열람 이력 추적",
+    subtitle: "개인정보 마스킹 및 질의·열람 이력 추적",
   },
 };
 

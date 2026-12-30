@@ -231,7 +231,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         </form>
 
         <p className="mt-5 text-xs text-slate-500 text-center">
-          Argon2id 비밀번호 해싱 · HttpOnly 세션 · 서버측 RBAC 및 CSRF 보호 적용
+          인가된 사내 계정으로 로그인해 주세요.
         </p>
       </div>
     </main>

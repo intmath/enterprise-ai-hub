@@ -68,7 +68,7 @@ export default function Sidebar({
           </div>
           <div className="text-xs font-medium text-emerald-700 flex items-center gap-1.5">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            On-Prem vLLM · Local
+            온프레미스 AI 포털
           </div>
         </div>
       </button>

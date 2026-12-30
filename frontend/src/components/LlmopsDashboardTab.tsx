@@ -36,7 +36,7 @@ export default function LlmopsDashboardTab() {
   if (loading && !data) {
     return (
       <div className="p-6 max-w-6xl mx-auto text-sm text-slate-600">
-        Airflow LLMOps 배치 마트 데이터를 불러오는 중...
+        운영 대시보드 데이터를 불러오는 중...
       </div>
     );
   }
@@ -68,8 +68,7 @@ export default function LlmopsDashboardTab() {
     <div className="p-6 max-w-6xl mx-auto space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-600">
-          Apache Airflow(<code className="text-blue-700 font-semibold">llmops_daily_mart</code>) 일간 집계 마트 ·
-          골든 회귀 평가 · 사용자 피드백 통합 현황
+          일간 응답 품질 · 자동 평가 · 사용자 피드백 통합 현황
         </p>
         <button
           type="button"
@@ -93,7 +92,7 @@ export default function LlmopsDashboardTab() {
             <span className="text-sm font-normal text-slate-500 ml-1">건</span>
           </div>
           <div className="text-xs text-slate-600">
-            PII 자동 마스킹 <strong className="text-amber-700 font-semibold">{data.live_summary.pii_masked_count}건</strong>
+            개인정보 마스킹 <strong className="text-amber-700 font-semibold">{data.live_summary.pii_masked_count}건</strong>
           </div>
         </div>
 
@@ -106,7 +105,7 @@ export default function LlmopsDashboardTab() {
             {data.live_summary.grounded_rate.toFixed(1)}%
           </div>
           <div className="text-xs text-slate-600">
-            Self-Check GROUNDED 기준
+            근거 기반 응답 검증 기준
           </div>
         </div>
 
@@ -134,7 +133,7 @@ export default function LlmopsDashboardTab() {
           <div className="text-xs text-slate-600">
             {latestEval ? (
               <span className={latestEval.rbac_block_passed ? "text-emerald-700 font-semibold" : "text-rose-700 font-semibold"}>
-                RBAC 차단 {latestEval.rbac_block_passed ? "통과" : "실패"}
+                대외비 접근 차단 {latestEval.rbac_block_passed ? "통과" : "실패"}
               </span>
             ) : (
               "평가 대기"
@@ -149,7 +148,7 @@ export default function LlmopsDashboardTab() {
         </div>
       </div>
 
-      {/* Daily Trend Bar Chart (Airflow llmops_daily_metrics) */}
+      {/* Daily Trend Bar Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <section className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
           <h2 className="text-base font-bold text-slate-900 mb-4">
@@ -157,7 +156,7 @@ export default function LlmopsDashboardTab() {
           </h2>
           {data.daily_metrics.length === 0 ? (
             <p className="text-sm text-slate-500 py-6 text-center">
-              아직 집계된 Airflow 일간 마트가 없습니다.
+              아직 집계된 일간 데이터가 없습니다.
             </p>
           ) : (
             <div className="space-y-3.5">
@@ -197,7 +196,7 @@ export default function LlmopsDashboardTab() {
           </h2>
           {data.daily_metrics.length === 0 ? (
             <p className="text-sm text-slate-500 py-6 text-center">
-              아직 집계된 Airflow 일간 마트가 없습니다.
+              아직 집계된 일간 데이터가 없습니다.
             </p>
           ) : (
             <div className="space-y-3.5">
@@ -208,7 +207,7 @@ export default function LlmopsDashboardTab() {
                     <div className="flex justify-between text-xs font-semibold text-slate-700 font-mono">
                       <span>{m.metric_date}</span>
                       <span>
-                        P95 {m.p95_latency_ms.toLocaleString()}ms · Avg Rerank {m.avg_rerank_score}
+                        P95 {m.p95_latency_ms.toLocaleString()}ms · 평균 관련도 {m.avg_rerank_score}
                       </span>
                     </div>
                     <div className="h-5 w-full bg-slate-100 rounded-md overflow-hidden border border-slate-200">
@@ -238,14 +237,14 @@ export default function LlmopsDashboardTab() {
               id="eval-runs-caption"
               className="text-left px-5 py-3.5 text-base font-bold text-slate-900 border-b border-slate-200 bg-slate-50"
             >
-              골든 평가셋 자동 회귀 검증 이력 (llmops_eval_runs)
+              자동 품질 평가 이력
             </caption>
             <thead className="bg-slate-100 text-xs font-bold text-slate-700 border-b border-slate-200">
               <tr>
                 <th scope="col" className="px-4 py-3">평가 날짜</th>
                 <th scope="col" className="px-4 py-3">통과 건수</th>
                 <th scope="col" className="px-4 py-3">정확도(Hit Rate)</th>
-                <th scope="col" className="px-4 py-3">RBAC 대외비 차단</th>
+                <th scope="col" className="px-4 py-3">대외비 접근 차단</th>
                 <th scope="col" className="px-4 py-3">평균 지연시간</th>
               </tr>
             </thead>
@@ -303,7 +302,7 @@ export default function LlmopsDashboardTab() {
               id="failed-queries-caption"
               className="text-left px-5 py-3.5 text-base font-bold text-slate-900 border-b border-slate-200 bg-slate-50"
             >
-              RAG 튜닝 대상 실패·저신뢰 질의 큐 (llmops_failed_queries)
+              미응답 · 저신뢰 질의 목록
             </caption>
             <thead className="bg-slate-100 text-xs font-bold text-slate-700 border-b border-slate-200">
               <tr>
@@ -311,7 +310,7 @@ export default function LlmopsDashboardTab() {
                 <th scope="col" className="px-4 py-3">사용자/부서</th>
                 <th scope="col" className="px-4 py-3">원본 질의</th>
                 <th scope="col" className="px-4 py-3">재작성 질의</th>
-                <th scope="col" className="px-4 py-3">Rerank</th>
+                <th scope="col" className="px-4 py-3">관련도</th>
                 <th scope="col" className="px-4 py-3">사유</th>
               </tr>
             </thead>

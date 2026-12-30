@@ -80,9 +80,6 @@ export default function AuditTab() {
         </div>
 
         <div className="flex items-center gap-3">
-          <p className="text-xs text-slate-600 hidden md:block">
-            Kafka(<code className="text-blue-700 font-semibold">agent.audit.logs</code>) → Audit Consumer → PostgreSQL
-          </p>
           <button
             type="button"
             onClick={load}
@@ -116,7 +113,7 @@ export default function AuditTab() {
                 <th scope="col" className="px-2.5 py-3">사용자 / 부서</th>
                 <th scope="col" className="px-2.5 py-3">마스킹된 질의</th>
                 <th scope="col" className="px-2.5 py-3">참조 문서</th>
-                <th scope="col" className="px-2.5 py-3">Rerank</th>
+                <th scope="col" className="px-2.5 py-3">관련도</th>
                 <th scope="col" className="px-2.5 py-3">검증</th>
                 <th scope="col" className="px-2.5 py-3">지연</th>
               </tr>
@@ -140,7 +137,7 @@ export default function AuditTab() {
                   <td className="px-2.5 py-3 max-w-[230px] truncate">
                     {l.pii_masked && (
                       <span className="mr-1.5 px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-300 text-xs font-semibold">
-                        PII
+                        개인정보
                       </span>
                     )}
                     {l.masked_query}
@@ -156,7 +153,7 @@ export default function AuditTab() {
                       }`}
                     >
                       <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      {l.hallucination_passed ? "GROUNDED" : "CHECK"}
+                      {l.hallucination_passed ? "검증 통과" : "확인 필요"}
                     </span>
                   </td>
                   <td className="px-2.5 py-3 font-mono text-slate-600 whitespace-nowrap">{l.latency_ms}ms</td>

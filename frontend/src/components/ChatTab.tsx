@@ -330,7 +330,7 @@ export default function ChatTab({
                           <div className="mb-3 p-3 rounded-lg bg-blue-50 border border-blue-200 space-y-1 text-xs">
                             <div className="font-semibold text-blue-800 flex items-center gap-1.5">
                               <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping" />
-                              Agent 추론 파이프라인 실행 중
+                              답변 생성 중
                             </div>
                             {liveSteps.map((s, si) => (
                               <div key={si} className="text-slate-700 pl-3">
@@ -380,12 +380,12 @@ export default function ChatTab({
                                     ) : (
                                       <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
                                     )}
-                                    {m.hallucinationPassed ? "GROUNDED" : "검증 주의"}
+                                    {m.hallucinationPassed ? "근거 검증 완료" : "검증 주의"}
                                   </span>
                                 )}
                                 {m.piiMasked && (
                                   <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 font-semibold">
-                                    PII 마스킹 적용
+                                    개인정보 마스킹
                                   </span>
                                 )}
                                 {m.latencyMs !== undefined && m.latencyMs > 0 && (
@@ -478,7 +478,7 @@ export default function ChatTab({
                             {m.traceSteps && m.traceSteps.length > 0 && (
                               <details className="text-xs text-slate-600">
                                 <summary className="cursor-pointer hover:text-slate-900 font-medium select-none">
-                                  Agent 추론 파이프라인 상세 ({m.traceSteps.length}단계)
+                                  답변 생성 과정 보기 ({m.traceSteps.length}단계)
                                 </summary>
                                 <ol className="mt-1.5 space-y-1 pl-4 list-decimal text-slate-600">
                                   {m.traceSteps.map((s, si) => (
@@ -548,7 +548,7 @@ export default function ChatTab({
               )}
             </div>
             <p className="mt-2 text-center text-xs text-slate-500">
-              입력한 개인정보는 자동 마스킹되며, 모든 질의·참조 문서는 Kafka 비동기 보안 감사 로그에 기록됩니다.
+              입력한 개인정보는 자동 마스킹되며, 모든 질의와 참조 문서는 보안 감사 로그에 기록됩니다.
             </p>
           </form>
         </div>
@@ -596,7 +596,7 @@ export default function ChatTab({
                   등급: {selectedCitation.security_level}
                 </span>
                 <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 font-mono text-xs font-semibold">
-                  Rerank {selectedCitation.rerank_score.toFixed(4)}
+                  관련도 {selectedCitation.rerank_score.toFixed(4)}
                 </span>
               </div>
             </div>

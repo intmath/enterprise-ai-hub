@@ -87,7 +87,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
     if (!file || uploading) return;
     setUploading(true);
     setStatusTone("info");
-    setStatusMsg("Kafka 이벤트 발행 및 Temporal 워크플로우 접수 중...");
+    setStatusMsg("문서 업로드 및 등록 접수 중...");
     try {
       const fd = new FormData();
       fd.append("file", file);
@@ -114,7 +114,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
       const p = await fetchWorkflowProgress(wfId);
       setProgressMap((prev) => ({ ...prev, [wfId]: p }));
       setStatusTone("info");
-      setStatusMsg(`[Temporal Query] ${wfId} → ${p.status} (${p.progress_pct}%): ${p.message}`);
+      setStatusMsg(`[처리 상태] ${p.status} (${p.progress_pct}%): ${p.message}`);
     } catch (err) {
       setStatusTone("error");
       setStatusMsg(`진행률 조회 오류: ${String(err)}`);
@@ -143,7 +143,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
       );
       setStatusTone(approved ? "success" : "info");
       setStatusMsg(
-        `Temporal Signal 전송 완료: ${targetDoc.doc_id} (${approved ? "승인 → 색인 진행" : "반려"})`
+        `검토 처리 완료: ${targetDoc.doc_id} (${approved ? "승인 → 색인 진행" : "반려"})`
       );
       closeApprovalModal();
       setPollingUntil(Date.now() + 15000);
@@ -256,7 +256,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             문서 파일을 이곳에 드래그하거나 선택하세요
           </p>
           <p className="text-sm text-slate-600 mt-1">
-            지원 형식: <strong className="text-slate-900">.pdf · .docx · .hwpx(한글) · .md · .txt</strong> (최대 10MB, 시그니처·XXE 안전 검증)
+            지원 형식: <strong className="text-slate-900">.pdf · .docx · .hwpx(한글) · .md · .txt</strong> (최대 10MB, 보안 검증 자동 적용)
           </p>
           <div className="mt-3">
             <label
@@ -317,7 +317,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             disabled={!file || uploading}
             className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-sm font-semibold text-white transition"
           >
-            {uploading ? "접수 중..." : "업로드 (Kafka → Temporal)"}
+            {uploading ? "업로드 중..." : "문서 업로드"}
           </button>
 
           <button
@@ -359,7 +359,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
               id="docs-table-caption"
               className="text-left px-5 py-3.5 text-base font-bold text-slate-900 border-b border-slate-200 bg-slate-50"
             >
-              등록 문서 및 Temporal 승인 워크플로우 현황 ({docs.length}건)
+              등록 문서 및 승인 현황 ({docs.length}건)
             </caption>
             <thead className="bg-slate-100 text-xs font-bold text-slate-700 border-b border-slate-200">
               <tr>
@@ -369,7 +369,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
                 <th scope="col" className="px-4 py-3">진행률</th>
                 <th scope="col" className="px-4 py-3">청크</th>
                 <th scope="col" className="px-4 py-3">업로더 / 검토자</th>
-                <th scope="col" className="px-4 py-3">Temporal 제어</th>
+                <th scope="col" className="px-4 py-3">관리</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 text-slate-800">
@@ -417,7 +417,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
                         onClick={() => handleQueryProgress(d.workflow_id)}
                         className="px-2.5 py-1.5 rounded-md bg-white hover:bg-slate-100 text-xs font-semibold text-slate-800 border border-slate-300"
                       >
-                        진행률(Query)
+                        상태 조회
                       </button>
                       {d.status === "WAITING_APPROVAL" &&
                         (user.can_approve ? (
@@ -467,7 +467,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
               부서: {targetDoc.department} · 등급: {targetDoc.security_level} · 청크: {targetDoc.chunk_count}개
             </div>
             <div className="text-slate-500 font-mono text-xs">
-              Workflow: {targetDoc.workflow_id}
+              처리 ID: {targetDoc.workflow_id}
             </div>
           </div>
         )}
@@ -501,7 +501,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             onClick={() => handleDecision(false)}
             className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-sm font-semibold text-white"
           >
-            반려(Signal)
+            반려
           </button>
           <button
             type="button"
@@ -509,7 +509,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             onClick={() => handleDecision(true)}
             className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-sm font-semibold text-white"
           >
-            승인(Signal)
+            승인
           </button>
         </div>
       </dialog>
