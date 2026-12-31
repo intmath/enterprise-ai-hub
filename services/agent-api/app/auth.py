@@ -3,11 +3,31 @@ import os
 import secrets
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import psycopg
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 from fastapi import HTTPException, Request, Response
+
+
+def _load_dotenv_if_present() -> None:
+    env_file = Path(__file__).resolve().parents[3] / ".env"
+    if not env_file.is_file():
+        return
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(env_file, override=False)
+    except ImportError:
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            os.environ.setdefault(key.strip(), val.strip().strip('"').strip("'"))
+
+
+_load_dotenv_if_present()
 
 DB_URI = os.getenv(
     "POSTGRES_URL",
@@ -162,14 +182,21 @@ def _is_valid_eval_bot_request(request: Request) -> bool:
 
 def get_current_user(request: Request) -> AuthenticatedUser:
     if _is_valid_eval_bot_request(request):
+        eval_dept = request.headers.get("X-Eval-Department", "policy")
+        if eval_dept not in {"admin", "policy", "hr"}:
+            eval_dept = "policy"
+        eval_role = request.headers.get("X-Eval-Role", "security_admin")
+        if eval_role not in {"staff", "engineer", "security_admin"}:
+            eval_role = "security_admin"
+        allowed_depts, allowed_secs, _ = compute_permissions(eval_dept, eval_role)
         return AuthenticatedUser(
             id=0,
             username="airflow_eval_bot",
             display_name="Airflow Eval Bot",
-            department="policy",
-            role="security_admin",
-            allowed_departments=["admin", "policy", "hr"],
-            allowed_security_levels=["public", "internal", "confidential"],
+            department=eval_dept,
+            role=eval_role,
+            allowed_departments=allowed_depts,
+            allowed_security_levels=allowed_secs,
             can_approve=False,
             is_eval_bot=True,
         )

@@ -15,15 +15,33 @@ VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://localhost:8001/v1")
 LLM_MODEL = os.getenv("LLM_MODEL", "local-llm")
 OPENSEARCH_HOST = os.getenv("OPENSEARCH_HOST", "http://localhost:9200")
 
-llm = ChatOpenAI(
+fast_llm = ChatOpenAI(
     base_url=VLLM_BASE_URL,
     api_key="local-vllm-no-key",
     model=LLM_MODEL,
     temperature=0.1,
     streaming=True,
+    extra_body={"chat_template_kwargs": {"enable_thinking": False}},
 )
 
+thinking_llm = ChatOpenAI(
+    base_url=VLLM_BASE_URL,
+    api_key="local-vllm-no-key",
+    model=LLM_MODEL,
+    temperature=0.6,
+    streaming=True,
+    extra_body={"chat_template_kwargs": {"enable_thinking": True}},
+)
+
+# 외부 스크립트 호환용 기본 별칭 (Non-Thinking)
+llm = fast_llm
+
 retriever = OpenSearchRetriever(host=OPENSEARCH_HOST)
+
+
+def _strip_think_tags(text: str) -> str:
+    """혹시 본문에 <think>...</think> 잔여 블록이 남아 있으면 방어적으로 제거합니다."""
+    return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
 
 
 def _get_latest_user_query(state: AgentState) -> str:
@@ -66,11 +84,11 @@ def rewrite_query(state: AgentState) -> dict:
             "짧은 한국어 검색 키워드 1줄을 출력하세요. 중국어(한자)는 절대 금지입니다."
         )
 
-    resp = llm.invoke([
+    resp = fast_llm.invoke([
         SystemMessage(content=sys_prompt),
         HumanMessage(content=f"[이전 대화]\n{history_text}\n\n[현재 질문]\n{user_query}"),
     ])
-    rewritten = resp.content.strip()
+    rewritten = _strip_think_tags(resp.content)
     if re.search(r"[\u4e00-\u9fff？，。（）：]", rewritten):
         cleaned = re.sub(r"[\u4e00-\u9fff？，。（）：]+", "", rewritten).strip()
         rewritten = next((l.strip() for l in cleaned.splitlines() if l.strip()), "") or user_query
@@ -123,7 +141,7 @@ def grade_documents(state: AgentState) -> dict:
             "질문이 짧은 키워드라도 관련 규정이면 YES, 전혀 무관한 부서/주제면 NO 한 단어만 출력하세요.\n\n"
             f"[질문]: {query}\n\n[문서]:\n{doc['content']}"
         )
-        verdict = llm.invoke([HumanMessage(content=grade_prompt)]).content.strip().upper()
+        verdict = _strip_think_tags(fast_llm.invoke([HumanMessage(content=grade_prompt)]).content).upper()
         if verdict.startswith("YES"):
             relevant.append(doc)
 
@@ -181,13 +199,15 @@ def generate_answer(state: AgentState) -> dict:
         "2. 핵심 답을 먼저 제시하고, 세부 절차나 기준 수치는 글머리 기호로 정리하세요.\n"
         "3. 답변 끝에 반드시 근거 출처를 [출처: 파일명 > 섹션] 형식으로 명시하세요."
     )
-    resp = llm.invoke([
+    use_thinking = bool(state.get("enable_thinking", False))
+    active_llm = thinking_llm if use_thinking else fast_llm
+    resp = active_llm.invoke([
         SystemMessage(content=sys_prompt),
         HumanMessage(content=f"[참고 문서]\n{context}\n\n[질문]\n{state['original_query']}"),
     ])
-    answer = resp.content.strip()
+    answer = _strip_think_tags(resp.content)
     steps = list(state.get("trace_steps", []))
-    steps.append("근거 기반 답변 생성 완료")
+    steps.append("근거 기반 답변 생성 완료 (정밀 분석)" if use_thinking else "근거 기반 답변 생성 완료")
     return {"final_answer": answer, "trace_steps": steps}
 
 
@@ -200,7 +220,7 @@ def check_hallucination(state: AgentState) -> dict:
         "참고 문서에 없는 내용을 지어냈다면 HALLUCINATED, 모두 근거가 있다면 GROUNDED 한 단어만 출력하세요.\n\n"
         f"[참고 문서]\n{context}\n\n[생성된 답변]\n{answer}"
     )
-    verdict = llm.invoke([HumanMessage(content=check_prompt)]).content.strip().upper()
+    verdict = _strip_think_tags(fast_llm.invoke([HumanMessage(content=check_prompt)]).content).upper()
     passed = verdict.startswith("GROUNDED")
     gen_retry = state.get("gen_retry_count", 0)
     steps = list(state.get("trace_steps", []))

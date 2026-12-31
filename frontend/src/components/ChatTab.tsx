@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
+  Brain,
   Check,
   ChevronRight,
   Copy,
@@ -16,6 +17,7 @@ import {
   ThumbsDown,
   ThumbsUp,
   X,
+  Zap,
 } from "lucide-react";
 import {
   AuthUser,
@@ -76,6 +78,7 @@ export default function ChatTab({
 }: ChatTabProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
+  const [enableThinking, setEnableThinking] = useState(false);
   const [loading, setLoading] = useState(false);
   const [liveSteps, setLiveSteps] = useState<string[]>([]);
   const [selectedCitation, setSelectedCitation] = useState<Citation | null>(null);
@@ -143,7 +146,7 @@ export default function ChatTab({
 
     try {
       await streamChat(
-        { query, threadId, signal: controller.signal },
+        { query, threadId, enableThinking, signal: controller.signal },
         {
           onStep: (step) => {
             setLiveSteps((prev) => [...prev, `[${step.node}] ${step.message}`]);
@@ -525,6 +528,28 @@ export default function ChatTab({
                 placeholder="행정 지침, 보안 규정, 인사 복무에 대해 질문하세요... (Shift+Enter 줄바꿈)"
                 className="flex-1 bg-transparent px-3 py-2 text-[15px] text-slate-900 placeholder-slate-500 resize-none focus:outline-none max-h-36"
               />
+              <button
+                type="button"
+                aria-pressed={enableThinking}
+                onClick={() => setEnableThinking((prev) => !prev)}
+                title={
+                  enableThinking
+                    ? "정밀 분석 모드: 복합 규정 비교·추론 질문에 심층 분석 후 답변 (클릭 시 빠른 답변)"
+                    : "빠른 답변 모드: 일반 질의에 빠르게 즉시 답변 (클릭 시 정밀 분석)"
+                }
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs transition ${
+                  enableThinking
+                    ? "bg-indigo-50 text-indigo-800 border-indigo-400 font-semibold"
+                    : "bg-white hover:bg-slate-100 text-slate-700 border-slate-300 font-medium"
+                }`}
+              >
+                {enableThinking ? (
+                  <Brain className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" />
+                ) : (
+                  <Zap className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
+                )}
+                {enableThinking ? "정밀 분석" : "빠른 답변"}
+              </button>
               {loading ? (
                 <button
                   type="button"

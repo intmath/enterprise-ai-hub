@@ -11,7 +11,7 @@ flowchart LR
     UI["Next.js 포털 UI (:3000)\n채팅 · 업로드/승인 · LLMOps · 감사로그"]
     API["FastAPI Agent Server (:8100)\nArgon2id Auth · RBAC · PII Masking · SSE"]
     LG["LangGraph Agent\nCRAG · Self-Check · Multi-turn"]
-    VLLM["vLLM Local LLM (:8001)\nQwen2.5-14B-Instruct-AWQ"]
+    VLLM["vLLM Local LLM (:8001)\nQwen3-14B-AWQ (Thinking 전환)"]
     OS["OpenSearch 2.19 (:9200)\nNori + HNSW kNN + Native RRF"]
     KAFKA["Apache Kafka KRaft (:9092)\ndoc.ingestion.events / agent.audit.logs"]
     TEMP["Temporal Server (:7233 / UI :8233)\n파싱 · 대외비 승인(Signal) · 진행률(Query)"]
@@ -41,7 +41,7 @@ flowchart LR
 
 | 계층 | 선택 기술 | 선정 근거 (Trade-off) |
 | :--- | :--- | :--- |
-| **로컬 LLM 서빙** | **vLLM** (`Qwen2.5-14B-Instruct-AWQ`) | Ollama 대비 PagedAttention · Continuous Batching으로 동시 질의 처리량 우수. `--served-model-name local-llm` 별칭으로 모델 교체 시 백엔드 코드 무수정. |
+| **로컬 LLM 서빙** | **vLLM** (`Qwen3-14B-AWQ`) | Ollama 대비 PagedAttention · Continuous Batching으로 동시 질의 처리량 우수. `--reasoning-parser qwen3`로 **상황별 Thinking / Non-Thinking 하이브리드 전환** 지원(판별 노드는 빠른 Non-Thinking, 복합 답변은 정밀 분석 토글). `--served-model-name local-llm` 별칭으로 모델 교체 시 백엔드 코드 무수정. |
 | **검색 / 리랭킹** | **OpenSearch 2.19** + `BGE-M3` + `bge-reranker-v2-m3` | 공공기관 표준 오픈소스(Apache 2.0)로 **한국어 `analysis-nori`(`mixed`)**와 **네이티브 RRF Search Pipeline**을 무료 사용. `BaseRetriever` 추상화로 Qdrant/Milvus 확장 가능. |
 | **단일 GPU 격리** | vLLM(GPU 85%) / Embed·Rerank(CPU) | 16GB VRAM 경합(OOM)을 원천 차단하기 위해 임베딩·리랭커는 `device="cpu"`로 분리(60GB RAM 활용). |
 | **AI Agent 추론** | **LangGraph** + `PostgresSaver` | 일직선 Chain 대신 **CRAG 문서 적합성 검증(재검색 루프)** + **Self-Check 환각 검증(재생성 루프)** + 멀티턴 기억 영속화. |

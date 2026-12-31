@@ -2,6 +2,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -82,6 +83,7 @@ class LoginRequest(BaseModel):
 class ChatRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=4000)
     thread_id: str = Field(default_factory=lambda: f"sess-{uuid.uuid4().hex[:8]}", max_length=128)
+    enable_thinking: bool = False
 
 
 class ApproveRequest(BaseModel):
@@ -143,8 +145,9 @@ def init_portal_tables() -> None:
 
 
 def _sanitize_filename(raw_name: str) -> str:
-    base = Path(raw_name.replace("\\", "/")).name
-    cleaned = re.sub(r"[^가-힣a-zA-Z0-9._\-\s]", "_", base).strip()
+    base = unicodedata.normalize("NFC", Path(raw_name.replace("\\", "/")).name)
+    cleaned = re.sub(r"[^가-힣a-zA-Z0-9._\-\s()]", "_", base)
+    cleaned = re.sub(r"_{2,}", "_", cleaned).strip()
     return cleaned or "document.txt"
 
 
@@ -409,6 +412,7 @@ async def chat_stream(
             # 권한은 절대 클라이언트 값을 신뢰하지 않고 서버 세션에서 계산한 값만 사용
             "allowed_departments": current_user.allowed_departments,
             "allowed_security_levels": current_user.allowed_security_levels,
+            "enable_thinking": req.enable_thinking,
             "retry_count": 0,
             "gen_retry_count": 0,
             "trace_steps": [],
@@ -417,6 +421,7 @@ async def chat_stream(
         final_state: dict = {}
         gen_count = 0
         current_gen_streamed = False
+        thinking_notified = False
 
         try:
             async for mode, payload in iterate_in_threadpool(
@@ -428,6 +433,11 @@ async def chat_stream(
                 if mode == "messages":
                     msg_chunk, meta = payload
                     if meta.get("langgraph_node") == "generate_answer":
+                        if req.enable_thinking and not current_gen_streamed and not thinking_notified:
+                            extra = getattr(msg_chunk, "additional_kwargs", {}) or {}
+                            if extra.get("reasoning_content") or extra.get("reasoning"):
+                                thinking_notified = True
+                                yield f"event: step\ndata: {json.dumps({'node': 'thinking', 'message': '복합 근거 정밀 분석 중...'}, ensure_ascii=False)}\n\n"
                         token_text = getattr(msg_chunk, "content", "")
                         if token_text:
                             if not current_gen_streamed:
@@ -725,7 +735,30 @@ async def get_document_progress(
     try:
         return await handle.query("get_progress")
     except Exception:
-        raise HTTPException(status_code=404, detail="워크플로우 진행 상태를 조회할 수 없습니다.")
+        # Temporal Query 버퍼가 바쁠 때(대용량 CPU 임베딩 등) PostgreSQL 저장 상태로 안전하게 폴백
+        with app_state["pg_pool"].connection() as conn:
+            row = conn.execute(
+                "SELECT status, chunk_count, reviewer FROM documents WHERE workflow_id = %s",
+                (workflow_id,),
+            ).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="워크플로우 진행 상태를 조회할 수 없습니다.")
+        status, chunk_count, reviewer = row
+        status_meta = {
+            "INDEXED": (100, f"색인 완료 ({chunk_count}개 청크)"),
+            "REJECTED": (100, f"보안 승인 반려 ({reviewer or '관리자'})"),
+            "INDEXING": (75, "임베딩 및 검색 색인 진행 중..."),
+            "WAITING_APPROVAL": (40, "대외비 문서: 보안 담당자 승인 대기 중..."),
+            "PARSING": (20, "문서 파싱 및 청킹 중..."),
+            "FAILED": (0, "색인 실패 (롤백 완료)"),
+        }
+        pct, msg = status_meta.get(status, (0, f"현재 상태: {status}"))
+        return {
+            "status": status,
+            "progress_pct": pct,
+            "message": msg,
+            "chunk_count": chunk_count or 0,
+        }
 
 
 @app.post("/api/documents/{workflow_id}/approve", dependencies=[Depends(verify_csrf)])

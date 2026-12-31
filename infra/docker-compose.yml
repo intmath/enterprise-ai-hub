@@ -10,15 +10,26 @@ services:
       - ~/.cache/huggingface:/root/.cache/huggingface
     environment:
       - HUGGING_FACE_HUB_TOKEN=${HF_TOKEN:-}
-    command: >
-      --model Qwen/Qwen2.5-14B-Instruct-AWQ
-      --served-model-name local-llm
-      --quantization awq_marlin
-      --dtype half
-      --max-model-len 8192
-      --gpu-memory-utilization 0.85
-      --enable-auto-tool-choice
-      --tool-call-parser hermes
+    command:
+      - --model
+      - Qwen/Qwen3-14B-AWQ
+      - --served-model-name
+      - local-llm
+      - --quantization
+      - awq_marlin
+      - --dtype
+      - half
+      - --max-model-len
+      - "8192"
+      - --gpu-memory-utilization
+      - "0.85"
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - hermes
+      - --reasoning-parser
+      - qwen3
+      - --default-chat-template-kwargs
+      - '{"enable_thinking": false}'
     deploy:
       resources:
         reservations:
@@ -133,6 +144,7 @@ services:
       - AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION=False
       - POSTGRES_URL=postgresql://agent_user:agent_pass@postgres:5432/enterprise_agent
       - AGENT_API_URL=http://host.docker.internal:8100
+      - EVAL_BOT_API_KEY=${EVAL_BOT_API_KEY:-}
     ports:
       - "8081:8080"  # 브라우저에서 http://192.168.0.66:8081 접속
     volumes:

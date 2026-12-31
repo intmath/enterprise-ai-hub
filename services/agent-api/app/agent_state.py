@@ -7,9 +7,10 @@ class AgentState(TypedDict):
     # 대화 이력 (add_messages 리듀서가 새 메시지를 기존 리스트에 자동 누적)
     messages: Annotated[list[AnyMessage], add_messages]
 
-    # 현재 턴의 권한 컨텍스트 (RBAC)
+    # 현재 턴의 권한 컨텍스트 (RBAC) & 추론 모드
     allowed_departments: list[str]
     allowed_security_levels: list[str]
+    enable_thinking: bool
 
     # 검색 & 추론 상태
     original_query: str

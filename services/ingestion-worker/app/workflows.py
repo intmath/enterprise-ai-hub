@@ -98,6 +98,17 @@ class DocumentIngestionWorkflow:
         self._status = "INDEXING"
         self._progress_pct = 75
         self._message = "BGE-M3 임베딩 및 OpenSearch 색인 중..."
+        reviewer = self._decision.reviewer if self._decision else "auto"
+        reason = self._decision.reason if self._decision else "일반/사내 자동 승인"
+        if workflow.patched("persist-indexing-status-v1"):
+            await workflow.execute_activity(
+                update_doc_status,
+                args=[
+                    req.doc_id, wf_id, req.file_path, req.department, req.security_level,
+                    "INDEXING", file_hash, self._chunk_count, req.uploaded_by, reviewer, reason,
+                ],
+                start_to_close_timeout=timedelta(seconds=30),
+            )
         try:
             indexed_count = await workflow.execute_activity(
                 embed_and_index_document,
@@ -126,8 +137,6 @@ class DocumentIngestionWorkflow:
         self._progress_pct = 100
         self._chunk_count = indexed_count
         self._message = f"색인 완료 ({indexed_count}개 청크)"
-        reviewer = self._decision.reviewer if self._decision else "auto"
-        reason = self._decision.reason if self._decision else "일반/사내 자동 승인"
         await workflow.execute_activity(
             update_doc_status,
             args=[

@@ -239,7 +239,7 @@ export async function logout(): Promise<void> {
 }
 
 export async function streamChat(
-  params: { query: string; threadId: string; signal?: AbortSignal },
+  params: { query: string; threadId: string; enableThinking?: boolean; signal?: AbortSignal },
   handlers: {
     onStep: (step: { node: string; message: string }) => void;
     onToken: (token: string) => void;
@@ -258,6 +258,7 @@ export async function streamChat(
     body: JSON.stringify({
       query: params.query,
       thread_id: params.threadId,
+      enable_thinking: Boolean(params.enableThinking),
     }),
   });
 

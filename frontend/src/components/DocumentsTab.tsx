@@ -5,8 +5,10 @@ import {
   CheckCircle2,
   Clock,
   FileUp,
+  FolderOpen,
   RefreshCw,
   ShieldCheck,
+  X,
   XCircle,
 } from "lucide-react";
 import {
@@ -25,9 +27,65 @@ interface ProgressState {
   chunk_count: number;
 }
 
+const ALLOWED_EXTS = [".pdf", ".docx", ".hwpx", ".md", ".txt"];
+
+interface QueuedFile {
+  id: string;
+  file: File;
+  status: "pending" | "uploading" | "done" | "error";
+  detail?: string;
+}
+
+async function readAllEntries(reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]> {
+  const all: FileSystemEntry[] = [];
+  while (true) {
+    const batch = await new Promise<FileSystemEntry[]>((resolve, reject) => {
+      reader.readEntries(resolve, reject);
+    });
+    if (batch.length === 0) break;
+    all.push(...batch);
+  }
+  return all;
+}
+
+async function traverseEntry(entry: FileSystemEntry, out: File[]): Promise<void> {
+  if (entry.isFile) {
+    const f = await new Promise<File>((resolve, reject) =>
+      (entry as FileSystemFileEntry).file(resolve, reject)
+    );
+    out.push(f);
+  } else if (entry.isDirectory) {
+    const entries = await readAllEntries((entry as FileSystemDirectoryEntry).createReader());
+    for (const child of entries) {
+      await traverseEntry(child, out);
+    }
+  }
+}
+
+async function collectDroppedFiles(dt: DataTransfer): Promise<File[]> {
+  const items = Array.from(dt.items || []);
+  const entries = items
+    .map((item) => (typeof item.webkitGetAsEntry === "function" ? item.webkitGetAsEntry() : null))
+    .filter((entry): entry is FileSystemEntry => entry !== null);
+
+  if (entries.length === 0) {
+    return Array.from(dt.files || []);
+  }
+
+  const out: File[] = [];
+  for (const entry of entries) {
+    try {
+      await traverseEntry(entry, out);
+    } catch {
+      // 개별 항목 읽기 실패는 건너뜀
+    }
+  }
+  return out;
+}
+
 export default function DocumentsTab({ user }: { user: AuthUser }) {
   const [docs, setDocs] = useState<DocumentItem[]>([]);
-  const [file, setFile] = useState<File | null>(null);
+  const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
   const [dragging, setDragging] = useState(false);
   const [department, setDepartment] = useState("admin");
   const [securityLevel, setSecurityLevel] = useState("confidential");
@@ -60,7 +118,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
     (d) => d.status === "PARSING" || d.status === "INDEXING"
   );
 
-  // 업로드·승인 직후 15초간 또는 파싱/색인 진행 중일 때 2초 간격 자동 갱신
+  // 업로드·승인 직후 또는 파싱/색인 진행 중일 때 2초 간격 자동 갱신
   useEffect(() => {
     const remaining = pollingUntil - Date.now();
     if (!hasInFlightDocs && remaining <= 0) return;
@@ -75,37 +133,117 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
     return () => clearInterval(timer);
   }, [pollingUntil, hasInFlightDocs]);
 
-  const handleSelectedFile = (f: File | null) => {
-    if (!f) return;
-    setFile(f);
-    setStatusTone("info");
-    setStatusMsg(`선택된 파일: ${f.name} (${(f.size / 1024).toFixed(1)} KB)`);
+  const addFiles = (incoming: File[]) => {
+    if (incoming.length === 0) return;
+    let skipped = 0;
+    const valid: File[] = [];
+
+    for (const f of incoming) {
+      if (f.name.startsWith(".")) {
+        skipped += 1;
+        continue;
+      }
+      const lower = f.name.toLowerCase();
+      if (ALLOWED_EXTS.some((ext) => lower.endsWith(ext))) {
+        valid.push(f);
+      } else {
+        skipped += 1;
+      }
+    }
+
+    const existingKeys = new Set(queuedFiles.map((q) => `${q.file.name}::${q.file.size}`));
+    const added: QueuedFile[] = [];
+    for (const f of valid) {
+      const key = `${f.name}::${f.size}`;
+      if (!existingKeys.has(key)) {
+        existingKeys.add(key);
+        added.push({
+          id: `${key}::${Math.random().toString(36).slice(2, 8)}`,
+          file: f,
+          status: "pending",
+        });
+      }
+    }
+
+    if (added.length > 0) {
+      setQueuedFiles((prev) => [...prev, ...added]);
+      setStatusTone("info");
+      const skipNote = skipped > 0 ? ` (미지원 형식 ${skipped}개 제외)` : "";
+      setStatusMsg(`${added.length}개 문서가 업로드 대기 목록에 추가되었습니다.${skipNote}`);
+    } else if (skipped > 0) {
+      setStatusTone("error");
+      setStatusMsg(
+        `지원되지 않는 파일만 선택되었습니다. (${skipped}개 제외 · 지원: ${ALLOWED_EXTS.join(", ")})`
+      );
+    }
+  };
+
+  const removeQueuedFile = (id: string) => {
+    setQueuedFiles((prev) => prev.filter((q) => q.id !== id));
+  };
+
+  const clearQueuedFiles = () => {
+    setQueuedFiles([]);
+    setStatusMsg("");
   };
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file || uploading) return;
+    const targets = queuedFiles.filter((q) => q.status !== "done");
+    if (targets.length === 0 || uploading) return;
+
     setUploading(true);
     setStatusTone("info");
-    setStatusMsg("문서 업로드 및 등록 접수 중...");
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("department", department);
-      fd.append("security_level", securityLevel);
-      const res = await uploadDocument(fd);
-      setStatusTone("success");
-      setStatusMsg(
-        `접수 완료: ${res.doc_id} (workflow_id=${res.workflow_id}). 잠시 후 자동 갱신됩니다.`
+    setStatusMsg(`문서 ${targets.length}건 업로드 및 등록 접수 중...`);
+
+    let successCount = 0;
+    let failCount = 0;
+    const succeededIds = new Set<string>();
+
+    for (const item of targets) {
+      setQueuedFiles((prev) =>
+        prev.map((q) => (q.id === item.id ? { ...q, status: "uploading", detail: undefined } : q))
       );
-      setFile(null);
-      setPollingUntil(Date.now() + 15000);
-      setTimeout(loadDocs, 1000);
-    } catch (err) {
+      try {
+        const fd = new FormData();
+        fd.append("file", item.file);
+        fd.append("department", department);
+        fd.append("security_level", securityLevel);
+        await uploadDocument(fd);
+        successCount += 1;
+        succeededIds.add(item.id);
+        setQueuedFiles((prev) =>
+          prev.map((q) => (q.id === item.id ? { ...q, status: "done", detail: "접수 완료" } : q))
+        );
+      } catch (err) {
+        failCount += 1;
+        const msg = err instanceof Error ? err.message : String(err);
+        setQueuedFiles((prev) =>
+          prev.map((q) => (q.id === item.id ? { ...q, status: "error", detail: msg } : q))
+        );
+      }
+    }
+
+    // 성공한 항목은 대기열에서 제거하고 오류 항목만 남겨 재확인/재시도 가능하게 유지
+    setQueuedFiles((prev) => prev.filter((q) => !succeededIds.has(q.id)));
+
+    if (failCount === 0) {
+      setStatusTone("success");
+      setStatusMsg(`총 ${successCount}건 업로드 접수 완료. 잠시 후 목록이 자동 갱신됩니다.`);
+    } else if (successCount > 0) {
       setStatusTone("error");
-      setStatusMsg(`업로드 오류: ${String(err)}`);
-    } finally {
-      setUploading(false);
+      setStatusMsg(
+        `업로드 접수 ${successCount}건 완료, 실패 ${failCount}건 (실패 항목은 대기 목록에서 확인하세요).`
+      );
+    } else {
+      setStatusTone("error");
+      setStatusMsg(`업로드 실패: ${failCount}건 모두 등록되지 않았습니다.`);
+    }
+
+    setUploading(false);
+    if (successCount > 0) {
+      setPollingUntil(Date.now() + 25000);
+      setTimeout(loadDocs, 1000);
     }
   };
 
@@ -224,10 +362,40 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
     );
   };
 
+  const queueStatusBadge = (q: QueuedFile) => {
+    if (q.status === "uploading") {
+      return (
+        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-300 shrink-0">
+          업로드 중
+        </span>
+      );
+    }
+    if (q.status === "done") {
+      return (
+        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300 shrink-0">
+          접수 완료
+        </span>
+      );
+    }
+    if (q.status === "error") {
+      return (
+        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-300 shrink-0">
+          오류
+        </span>
+      );
+    }
+    return (
+      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300 shrink-0">
+        대기
+      </span>
+    );
+  };
+
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
-      {/* Drag & drop upload card */}
+      {/* Multi-file & folder drag & drop upload card */}
       <form
+        method="post"
         onSubmit={handleUpload}
         className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4"
       >
@@ -237,10 +405,11 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             setDragging(true);
           }}
           onDragLeave={() => setDragging(false)}
-          onDrop={(e) => {
+          onDrop={async (e) => {
             e.preventDefault();
             setDragging(false);
-            handleSelectedFile(e.dataTransfer.files?.[0] || null);
+            const dropped = await collectDroppedFiles(e.dataTransfer);
+            addFiles(dropped);
           }}
           className={`rounded-xl border-2 border-dashed p-6 text-center transition ${
             dragging
@@ -253,29 +422,98 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             aria-hidden="true"
           />
           <p className="text-base font-semibold text-slate-900">
-            문서 파일을 이곳에 드래그하거나 선택하세요
+            문서 파일 또는 폴더를 이곳에 드래그하거나 선택하세요
           </p>
           <p className="text-sm text-slate-600 mt-1">
-            지원 형식: <strong className="text-slate-900">.pdf · .docx · .hwpx(한글) · .md · .txt</strong> (최대 10MB, 보안 검증 자동 적용)
+            지원 형식: <strong className="text-slate-900">.pdf · .docx · .hwpx(한글) · .md · .txt</strong> (파일당 최대 10MB, 보안 검증 자동 적용)
           </p>
-          <div className="mt-3">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
             <label
               htmlFor="doc-file-input"
-              className="inline-block cursor-pointer px-4 py-2 rounded-lg bg-white hover:bg-slate-100 text-sm font-semibold text-blue-700 border border-slate-300 shadow-xs"
+              className="inline-flex items-center gap-1.5 cursor-pointer px-4 py-2 rounded-lg bg-white hover:bg-slate-100 text-sm font-semibold text-blue-700 border border-slate-300 shadow-xs"
             >
-              파일 선택
+              <FileUp className="w-4 h-4" aria-hidden="true" />
+              파일 선택 (다중 가능)
             </label>
             <input
               id="doc-file-input"
+              name="files"
               type="file"
+              multiple
               accept=".pdf,.docx,.hwpx,.md,.txt"
-              onChange={(e) => handleSelectedFile(e.target.files?.[0] || null)}
+              onChange={(e) => {
+                addFiles(Array.from(e.target.files || []));
+                e.target.value = "";
+              }}
+              className="sr-only"
+            />
+
+            <label
+              htmlFor="doc-folder-input"
+              className="inline-flex items-center gap-1.5 cursor-pointer px-4 py-2 rounded-lg bg-white hover:bg-slate-100 text-sm font-semibold text-slate-700 border border-slate-300 shadow-xs"
+            >
+              <FolderOpen className="w-4 h-4 text-blue-600" aria-hidden="true" />
+              폴더 선택
+            </label>
+            <input
+              id="doc-folder-input"
+              name="folder"
+              type="file"
+              multiple
+              {...({ webkitdirectory: "", directory: "" } as Record<string, string>)}
+              onChange={(e) => {
+                addFiles(Array.from(e.target.files || []));
+                e.target.value = "";
+              }}
               className="sr-only"
             />
           </div>
-          {file && (
-            <div className="mt-3 text-sm text-emerald-700 font-mono font-medium">
-              선택됨: {file.name} ({(file.size / 1024).toFixed(1)} KB)
+
+          {queuedFiles.length > 0 && (
+            <div className="mt-4 text-left bg-white border border-slate-200 rounded-xl overflow-hidden">
+              <div className="px-3.5 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2 text-xs font-semibold text-slate-700">
+                <span>선택된 문서 {queuedFiles.length}건</span>
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={clearQueuedFiles}
+                  className="text-slate-600 hover:text-rose-700 disabled:opacity-40"
+                >
+                  전체 비우기
+                </button>
+              </div>
+              <ul className="max-h-48 overflow-y-auto divide-y divide-slate-100">
+                {queuedFiles.map((q) => (
+                  <li
+                    key={q.id}
+                    className="px-3.5 py-2 flex items-center justify-between gap-3 text-sm"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="font-mono text-xs font-medium text-slate-900 truncate">
+                        {q.file.name}
+                      </div>
+                      <div className="text-xs text-slate-500 flex items-center gap-2">
+                        <span>{(q.file.size / 1024).toFixed(1)} KB</span>
+                        {q.detail && q.status === "error" && (
+                          <span className="text-rose-700 truncate">{q.detail}</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {queueStatusBadge(q)}
+                      <button
+                        type="button"
+                        disabled={uploading}
+                        onClick={() => removeQueuedFile(q.id)}
+                        aria-label={`${q.file.name} 대기 목록에서 제거`}
+                        className="p-1 rounded text-slate-500 hover:text-rose-700 hover:bg-rose-50 disabled:opacity-40"
+                      >
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
@@ -287,6 +525,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             </label>
             <select
               id="doc-dept-select"
+              name="department"
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
               className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600"
@@ -302,6 +541,7 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
             </label>
             <select
               id="doc-sec-select"
+              name="security_level"
               value={securityLevel}
               onChange={(e) => setSecurityLevel(e.target.value)}
               className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600"
@@ -314,10 +554,14 @@ export default function DocumentsTab({ user }: { user: AuthUser }) {
 
           <button
             type="submit"
-            disabled={!file || uploading}
+            disabled={queuedFiles.length === 0 || uploading}
             className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-sm font-semibold text-white transition"
           >
-            {uploading ? "업로드 중..." : "문서 업로드"}
+            {uploading
+              ? "업로드 중..."
+              : queuedFiles.length > 1
+                ? `문서 ${queuedFiles.length}건 일괄 업로드`
+                : "문서 업로드"}
           </button>
 
           <button

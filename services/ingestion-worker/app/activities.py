@@ -36,7 +36,7 @@ def init_documents_table() -> None:
 
 
 @activity.defn
-async def update_doc_status(
+def update_doc_status(
     doc_id: str,
     workflow_id: str,
     file_path: str,
@@ -76,7 +76,7 @@ async def update_doc_status(
 
 
 @activity.defn
-async def parse_and_validate_file(req: IngestionRequest) -> dict:
+def parse_and_validate_file(req: IngestionRequest) -> dict:
     """1단계: 파일 해시 계산 및 파싱/청킹 사전 검증"""
     file_hash = compute_sha256(req.file_path)
     chunks = build_chunks_from_file(
@@ -89,7 +89,7 @@ async def parse_and_validate_file(req: IngestionRequest) -> dict:
 
 
 @activity.defn
-async def embed_and_index_document(req: IngestionRequest) -> int:
+def embed_and_index_document(req: IngestionRequest) -> int:
     """2단계: 기존 청크 정리 -> BGE-M3 임베딩 -> OpenSearch 색인 (멱등성 보장)"""
     store = OpenSearchRetriever(host=OPENSEARCH_HOST)
     store.ensure_initialized()
@@ -111,7 +111,7 @@ async def embed_and_index_document(req: IngestionRequest) -> int:
 
 
 @activity.defn
-async def rollback_document_index(doc_id: str) -> int:
+def rollback_document_index(doc_id: str) -> int:
     """Saga 보상 트랜잭션: 색인 중 장애 시 부분 데이터 정리"""
     store = OpenSearchRetriever(host=OPENSEARCH_HOST)
     return store.delete_by_doc_id(doc_id)

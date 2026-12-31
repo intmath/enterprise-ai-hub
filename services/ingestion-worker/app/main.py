@@ -1,4 +1,5 @@
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import re
@@ -72,6 +73,7 @@ async def main() -> None:
             embed_and_index_document,
             rollback_document_index,
         ],
+        activity_executor=ThreadPoolExecutor(max_workers=4),
     )
     print(f"[Temporal Worker] '{TASK_QUEUE}' 큐 대기 시작...")
     await asyncio.gather(
