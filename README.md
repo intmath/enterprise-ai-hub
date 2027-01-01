@@ -50,27 +50,9 @@ flowchart LR
 | **배치 / LLMOps** | **Apache Airflow 3.4** | 날짜 파티션(`ds`) 기준 일간 **P95 지연시간·환각률 마트(`ON CONFLICT` Backfill 멱등성)**, 실패 질의 자동 추출, 골든 회귀 평가. |
 | **백엔드 & 프론트** | **FastAPI** + **Next.js 16 (React 19)** | `fetch` + `ReadableStream` 기반 SSE 토큰 스트리밍, `react-markdown` + `remark-gfm`(XSS 방지, `rehype-raw` 미사용), 네이티브 `<dialog>` 승인 모달. |
 
-> **왜 Kafka · Temporal · Airflow를 모두 분리했는가?**
-> - **Kafka**: 다중 소스 이벤트 버퍼링 및 비동기 감사 로그 적재(디커플링)
-> - **Temporal**: 개별 문서 1건의 상태 보존 실행, 사람 승인(`Signal`), 진행률(`Query`), 보상 트랜잭션(Saga)
-> - **Airflow**: 날짜(`ds`) 단위 대량 로그 집계(P95/환각률 마트), 실패 질의 추출, 과거 일자 Backfill
-
 ---
 
-## 3. 보안 설계 & 구현 내역
-
-- **실제 회원가입 · 로그인 · 세션 관리**: `Argon2id` 비밀번호 해싱(`argon2-cffi`), 랜덤 세션 토큰 SHA-256 해시 DB 저장, `HttpOnly` 쿠키(8시간 만료), 로그아웃 시 전체 세션 폐기
-- **CSRF 3중 검증**: Double-Submit 쿠키(`agent_csrf`) + `X-CSRF-Token` 헤더 + DB 저장 토큰 상수시간 비교(`secrets.compare_digest`)
-- **서버측 RBAC & IDOR 방어**: 클라이언트 권한 파라미터를 무시하고 서버 세션에서 계산한 `allowed_departments`(`admin`/`policy`/`hr`)와 `allowed_security_levels`(`public`/`internal`/`confidential`)를 **OpenSearch Pre-filter**와 **승인 API(`403`)**에 강제 적용
-- **한국어 공문서 `.hwpx` 안전 파서** (`packages/rag_core/chunker.py`):
-  - OWPML ZIP/XML 문단·표(`tbl`/`tr`/`tc`)를 Markdown 표로 구조 보존 추출
-  - **Zip Slip**(경로 순회 차단), **Zip Bomb**(20MB 제한), **XXE/DTD**(`defusedxml`) 3중 방어
-- **업로드 보안 & HTTP 헤더**: 확장자 화이트리스트(`.pdf`, `.docx`, `.hwpx`, `.md`, `.txt`), 10MB 제한, 매직 바이트 시그니처 검증, UUID 접두어 저장 및 경로 경계 검증(`is_relative_to`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cache-Control: no-store`
-- **한국어 PII 마스킹 가드레일**: 주민등록번호·휴대폰번호·이메일 자동 마스킹 (조사 결합 대응)
-
----
-
-## 4. 디렉토리 구조
+## 3. 디렉토리 구조
 
 ```text
 ├── packages/rag_core/            # 공용 검색·파싱 코어 (BaseRetriever, OpenSearch, HWPX 안전 파서, BGE-M3, Reranker)
@@ -88,7 +70,7 @@ flowchart LR
 
 ---
 
-## 5. 실행 방법 (Quickstart)
+## 4. 실행 방법 (Quickstart)
 
 ### 1) 환경변수 & 인프라 기동
 ```bash
@@ -132,7 +114,7 @@ npm run dev
 
 ---
 
-## 6. 주요 화면
+## 5. 주요 화면
 
 ### AI 어시스턴트 (포털 홈 · 실시간 RAG 질의응답)
 상황에 따라 `빠른 답변 / 정밀 분석(Thinking)` 모드를 전환하고, 근거 기반 답변과 출처 원문 검증 결과를 실시간 스트리밍으로 확인합니다.
