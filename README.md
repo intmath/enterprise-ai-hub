@@ -135,15 +135,19 @@ npm run dev
 ## 6. 주요 화면
 
 ### AI 어시스턴트 (포털 홈 · 실시간 RAG 질의응답)
+상황에 따라 `빠른 답변 / 정밀 분석(Thinking)` 모드를 전환하고, 근거 기반 답변과 출처 원문 검증 결과를 실시간 스트리밍으로 확인합니다.
+
 ![포털 홈 화면](docs/screenshots/00_home_portal.jpg)
 ![AI 어시스턴트 대화](docs/screenshots/01_chat_assistant.jpg)
 
 ### 지식베이스 & Temporal 대외비 승인 워크플로우
-PDF · DOCX · 한글(`.hwpx`) 문서를 업로드하면 Kafka와 Temporal을 거쳐 자동 파싱·색인되며, 일반·사내 문서는 즉시 색인되고 대외비(`confidential`) 문서는 보안 관리자 승인(`Signal`)을 거친 뒤 색인이 완료됩니다.
+PDF · DOCX · 한글(`.hwpx`) 문서를 **다중 파일 또는 폴더 단위로 업로드**하면 Kafka와 Temporal을 거쳐 자동 파싱·색인되며, 일반·사내 문서는 즉시 색인되고 대외비(`confidential`) 문서는 보안 관리자 승인(`Signal`)을 거친 뒤 색인이 완료됩니다.
 
 ![지식베이스 및 대외비 승인](docs/screenshots/02_docs_approval.jpg)
 
 ### Airflow LLMOps 운영 대시보드
+일간 P95 응답 지연시간, 환각 검증 통과율, 자동 골든 회귀 평가(`100%`) 및 대외비 접근 차단 검증(`PASS`) 결과를 자동 집계합니다.
+
 ![LLMOps 대시보드](docs/screenshots/03_llmops_dashboard.jpg)
 
 ### Kafka 비동기 보안 감사 로그
